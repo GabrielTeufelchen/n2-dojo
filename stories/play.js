@@ -27,6 +27,47 @@ window.storyTheatre=function(host){
     a.onended=reset;a.onerror=fallback;
     host.classList.add('dr-playing');a.play().catch(fallback);
   }
+  function stage(s,d){
+    const frame=el('div',{class:'dr-stage'}),screen=el('div',{class:'dr-screen'}),caption=el('div',{class:'dr-caption'},esc(s.intro));
+    const meter=el('div',{class:'dr-meter','aria-hidden':'true'});
+    for(let i=0;i<10;i++)meter.append(el('i',{style:'animation-delay:-'+(i*13%9)/10+'s'}));
+    const fx=el('div',{class:'dr-fx','aria-hidden':'true'});
+    for(let i=0;i<22;i++)fx.append(el('i',{style:'left:'+((37*i+4)%100)+'%;--n:'+i%5+';animation-delay:-'+(i*.83)+'s'}));
+    frame.append(screen,caption);screen.append(fx,meter);
+    if(id!=='court'){
+      screen.classList.add('fx-'+id);screen.prepend(art(id));return frame;
+    }
+    const night=['follow','worry','honest','why','private','later'].includes(d.at);
+    const coffee=['cafe','date'].includes(d.at)||d.at==='rematch'&&d.log.at(-1)?.[0]==='cafe';
+    const opening=d.at==='start';
+    const captions=[s.intro,'球场边，蓮把球拍搁在长椅上，脱下汗湿的球衣。','他拿毛巾擦了擦脖子，转过身，等你回答。','车站旁的咖啡馆。窗外的电车开过去，他忽然笑了。','夜里，蓮发来一条语音。'];
+    const shots=[0,1,2,...(coffee||d.chapter==='date'&&night?[3]:[]),...(night?[4]:[])];
+    const frames=shots.map(n=>{
+      const pic=art(n?'frame'+n:'court');screen.prepend(pic);return pic;
+    });
+    const controls=el('div',{class:'dr-shots'}),reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const dots=shots.map((n,i)=>{
+      const b=btn(String(i+1),()=>show(i),'dr-dot');
+      b.setAttribute('aria-label','分镜 '+(i+1));controls.append(b);return b;
+    });
+    let timer,index;
+    function show(i,run=false){
+      clearTimeout(timer);index=i;
+      frames.forEach((pic,j)=>{
+        pic.classList.toggle('on',i===j);dots[j].setAttribute('aria-pressed',String(i===j));
+      });
+      screen.className='dr-screen fx-'+(shots[i]===4?'night':shots[i]===3?'cafe':'court');
+      caption.textContent=shots[i]===4?'约会当晚 · 23:17　'+(d.chapter==='movie'?'电影散场后':'从咖啡馆回来后')+'，蓮发来一条语音。':captions[shots[i]];
+      if(run&&(i<2||i===2&&shots.length>3))timer=setTimeout(()=>{if(screen.isConnected)show(i===2?shots.length-1:i+1,true);},i===0?1400:2600);
+    }
+    const replay=btn('↻ 换衣分镜',()=>show(0,true),'dr-rewind');
+    controls.append(replay);screen.append(controls);
+    screen.addEventListener('click',e=>{if(!e.target.closest('button'))show((index+1)%shots.length);});
+    show(opening?0:shots.length-1);
+    const ready=new Image();ready.onload=()=>{if(opening&&!reduced&&index===0&&screen.isConnected)show(0,true);};
+    ready.onerror=()=>show(0);ready.src='stories/ren.png';
+    return frame;
+  }
   function draw(auto=false,scroll=true){
     stopAudio();if(tts.ok)speechSynthesis.cancel();
     host.replaceChildren();host.classList.remove('dr-playing');host.classList.add('dr');
@@ -35,8 +76,8 @@ window.storyTheatre=function(host){
       const top=el('div',{class:'dr-top'});
       top.append(btn('‹ 剧目',()=>{id='';draw();}),el('strong',{},esc(s.title)),readingToggle());
       host.append(top);
-      const area=el('div',{class:'dr-area'}),picture=art(id),panel=el('div',{class:'dr-panel'});
-      picture.append(el('div',{class:'dr-caption'},esc(s.intro)));
+      const area=el('div',{class:'dr-area'}),picture=stage(s,d),panel=el('div',{class:'dr-panel'});
+
       area.append(picture,panel);host.append(area);
       if(id==='booth')investigate(panel,s,d,auto);else chat(panel,s,d,auto);
     }
@@ -76,9 +117,6 @@ window.storyTheatre=function(host){
   function chat(panel,s,d,auto){
     const line=s.nodes[d.at],choices=line[4],last=d.log.at(-1);
     const sequel=id==='court'&&['follow','worry','honest','why','private','later'].includes(d.at);
-    if(sequel){
-      $('.dr-caption',host).textContent='约会当晚 · 23:17　'+(d.chapter==='movie'?'电影散场后':'从咖啡馆回来后')+'，蓮发来一条语音。';
-    }
     if(last&&d.at!=='follow'){
       const reply=s.nodes[last[0]][4][last[1]];
       const mine=el('div',{class:'dr-mine'},'<small>你</small><div lang="ja">'+rb(reply[0])+'</div>');

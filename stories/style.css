@@ -62,3 +62,38 @@
  @keyframes dr-voice{to{background:#176051;box-shadow:0 0 0 4px #9adaca38}}
 }
 @media(max-width:860px){.dr{scroll-margin-top:calc(70px + env(safe-area-inset-top,0px))}}
+.dr-area{grid-template-columns:minmax(240px,44%) minmax(0,1fr)}
+.dr-stage{position:sticky;top:15px;align-self:start;min-width:0}
+.dr-screen{position:relative;isolation:isolate;aspect-ratio:1;overflow:hidden;border-radius:13px;background:#162532}
+.dr-screen.fx-court,.dr-screen.fx-cafe,.dr-screen.fx-night{cursor:pointer}
+.dr-screen .dr-pic{position:absolute;inset:0;min-height:0;aspect-ratio:1;opacity:0;transition:opacity .52s ease-in}
+.dr-screen .dr-pic.on,.dr-screen .dr-pic:only-of-type,.dr-screen .dr-booth,.dr-screen .dr-ramen,.dr-screen .dr-train{opacity:1}
+.dr-screen .dr-pic:before{width:101%;top:-.5%;left:-.5%;transform:none}
+.dr-screen .dr-pic[class*="dr-frame"]:before{background-image:url(ren.png)}
+.dr-frame2:before{background-position:100% 0}
+.dr-frame3:before{background-position:0 100%}
+.dr-frame4:before{background-position:100% 100%}
+.dr-stage .dr-caption{background:none;margin:0;padding:10px 3px;color:#dbe6ed;line-height:1.6;font-size:14px}
+.dr-shots{position:absolute;bottom:0;left:0;right:0;padding:26px 7px 8px;background:linear-gradient(transparent,#051526bb);display:flex;align-items:center;gap:4px}
+.dr-dot,.dr-rewind{border:1px solid #ffffff66;background:#132236bb;border-radius:18px;height:32px;color:white;padding:0;font-size:13px}
+.dr-dot{width:32px}
+.dr-rewind{margin-left:auto;padding:0 9px;white-space:nowrap}
+.dr-dot[aria-pressed=true]{color:#172734;background:#ffdb9e}
+.dr-meter{position:absolute;right:10px;top:10px;background:#102537cc;border-radius:20px;display:flex;align-items:center;padding:7px 12px;height:32px;gap:3px;opacity:0;transition:opacity .3s}
+.dr-playing .dr-meter{opacity:1}
+.dr-meter i{height:6px;width:2px;background:#aff7e4;border-radius:3px}
+.dr-fx{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+@media(prefers-reduced-motion:no-preference){
+.dr-playing .dr-meter i{animation:dr-beat .45s ease-in-out alternate infinite}
+.dr-fx i{position:absolute;top:-6%;width:calc(2px + var(--n)*1px);aspect-ratio:1;border-radius:50%;background:#ffdf99;box-shadow:0 0 7px #ffc88a;animation:dr-dust calc(5s + var(--n)*1.7s) linear infinite}
+.fx-booth .dr-fx i,.fx-train .dr-fx i{width:1px;height:22px;background:#d7ecff80;box-shadow:none;animation-name:dr-rain;animation-duration:calc(.8s + var(--n)*.22s)}
+.fx-night .dr-fx i{background:#ccedff;box-shadow:0 0 6px #accbff}
+.fx-ramen .dr-fx i,.fx-cafe .dr-fx i{width:9%;height:16%;filter:blur(14px);background:#fff9ed80;animation-name:dr-steam;animation-duration:calc(3s + var(--n)*.4s)}
+@keyframes dr-beat{to{height:18px}}
+@keyframes dr-dust{0%{opacity:0;transform:translate(-20px,0)}25%{opacity:.7}65%{opacity:.16;transform:translate(35px,23vh)}100%{transform:translate(-30px,60vh);opacity:0}}
+@keyframes dr-rain{from{transform:translate(25px,0) rotate(9deg)}to{transform:translate(-65px,620px) rotate(9deg)}}
+@keyframes dr-steam{from{opacity:0;transform:translate(0,41vh)}35%{opacity:.6}to{opacity:0;transform:translate(27px,17vh)}}
+}
+@media(max-width:760px){.dr-area{grid-template-columns:1fr}.dr-stage{position:relative;top:0}.dr-screen{max-width:420px;margin:auto}.dr-stage .dr-caption{padding-bottom:0}}
+@media(max-width:370px){.dr-dot{width:27px;height:28px}.dr-shots{gap:2px}.dr-rewind{font-size:12px;padding:0 5px}}
+@media(prefers-reduced-motion:reduce){.dr-screen .dr-pic{transition:none}}
