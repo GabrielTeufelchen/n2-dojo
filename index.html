@@ -292,6 +292,21 @@ mark.blank{background:var(--mark);color:var(--mark-ink);border-radius:4px;paddin
 .wr{border:1px solid var(--line);border-radius:var(--r);background:var(--card);padding:12px 14px;display:grid;gap:6px}
 /* 学习路线沿用原有的纸张、墨蓝和明朝体。 */
 .quest{--pine:#15493e;--gold:#ffda76;display:grid;gap:16px}
+.snow-run{background:#101932;color:#f6fcff;border-radius:16px;overflow:hidden;width:100%;max-width:620px;margin:auto;box-shadow:0 5px 0 #080f20;font-size:15px}
+.snow-top,.snow-keys,.snow-review{display:flex;justify-content:space-between;gap:8px;padding:12px 14px;align-items:center;flex-wrap:wrap}
+.snow-top span{color:#71f6dd;font-weight:bold}
+.snow-scene{position:relative;aspect-ratio:480/310;container-type:inline-size;overflow:hidden;touch-action:pan-y;user-select:none}
+.snow-scene canvas{display:block;width:100%;height:100%}
+.snow-word,.snow-gate{position:absolute;transform:translate(-50%,-50%);font-weight:900;line-height:1.15;white-space:nowrap}
+.snow-word{left:50%;top:18%;font-size:clamp(21px,6cqw,36px);text-shadow:0 2px 6px #111633,0 0 18px #111633}
+.snow-gate{background:#092e42ed;color:white;border:2px solid #58ffde;border-radius:6px;min-height:44px;width:34%;font-size:clamp(15px,4.5cqw,26px);padding:3px 0;box-shadow:0 4px 0 #102640;touch-action:manipulation}
+.snow-gate:last-child{border-color:#ff9471}
+.snow-gate.chosen{background:#ffe489;color:#171e36;border-color:#fff9cb;box-shadow:0 0 18px #ffffad}
+.snow-info{padding:12px 14px 0;line-height:1.55;color:#e3eaff;font-size:14px}
+.snow-btn{background:#293858;color:#fff;font-weight:bold;min-height:44px;padding:7px 12px;border:0;border-radius:9px;flex:auto}
+.snow-keys .snow-btn:first-child{background:#79f8de;color:#102237}
+.snow-review:empty{display:none}
+.snow-run button:active{filter:brightness(.84)}
 .quest-land{background:#173d39;color:#fff7e1;overflow:hidden;border-radius:18px;box-shadow:0 4px 0 #0b2b28}
 .quest-hud,.quest-bottom,.quest-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .quest-hud{padding:18px 21px 14px;background:#142f32}
@@ -666,7 +681,7 @@ async function loadFiles(){
   try{ store.songs=await (await fetch("songs/index.json",{cache:"no-store"})).json(); }catch(e){ store.songs=[]; }
   try{const r=await fetch("grammar-path.json",{cache:"no-store"});if(r.ok)store.grammarPath=await r.json();}catch(e){}
   store.loaded=true;
-  if(tab==="quest"&&questRound!==null){
+  if(tab==="quest"&&(questRound!==null||document.querySelector(".snow-run[data-active]"))){
     renderPackbar();
     renderSideFoot();
     return;
@@ -923,6 +938,219 @@ function questCalendar(){
   const link=el('a',{download:'N2-dojo.ics',href:URL.createObjectURL(new Blob([event],{type:'text/calendar'}))});
   link.click();setTimeout(()=>URL.revokeObjectURL(link.href),5000);
 }
+// Night slalom. Distance and gate positions share one clock, independent of frame rate.
+function nightSlope(canvas){
+  const c=canvas.getContext('2d'),W=480,H=310;
+  function poly(color,...p){
+    c.fillStyle=color;c.beginPath();
+    for(let i=0;i<p.length;i+=2)c.lineTo(p[i],p[i+1]);
+    c.closePath();c.fill();
+  }
+  function dot(x,y,r,color){c.fillStyle=color;c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill();}
+  const sky=c.createLinearGradient(0,0,0,120);
+  ['#101834','#353464','#b56691','#ffa57d'].forEach((color,i)=>sky.addColorStop(i/3,color));
+  function pine(x,y,s){
+    c.save();c.translate(x,y);c.scale(s,s);
+    c.fillStyle='#192342';c.fillRect(-3,-22,6,23);
+    for(let j=0;j<3;j++){
+      const b=-8-j*19,r=27-j*6;
+      poly('#182946',-r,b,0,b-41,r,b,0,b-5);
+      poly('#95bde4',-r*.8,b-8,0,b-41,r*.76,b-9,0,b-19);
+      poly('#5273a7',0,b-41,r*.76,b-9,0,b-19);
+    }
+    c.restore();
+  }
+  function rider(x,y,lean,t){
+    c.save();c.translate(x,y);c.rotate(lean*.36);
+    c.lineCap='round';c.strokeStyle='#101b38';c.lineWidth=7;
+    c.beginPath();c.moveTo(-25,1);c.lineTo(24,-4);c.stroke();
+    c.strokeStyle='#36ebdc';c.lineWidth=2;c.stroke();
+    poly('#18213d',-18,-3,-9,-21,8,-22,18,-5,8,-4,0,-13,-8,-2);
+    poly('#ed4c3c',-9,-37,-26,-19,-22,-15,-11,-22,-13,-16,13,-16,10,-26,24,-18,27,-23,8,-38);
+    dot(-24,-17,4,'#15223f');dot(26,-21,4,'#15223f');
+    poly('#ff934b',-11,-36,8,-38,12,-32,-11,-23);
+    dot(0,-43,12,'#101932');dot(-2,-46,9,'#283959');
+    poly('#80f5eb',-11,-46,10,-49,11,-46,-11,-43);
+    poly('#ffcf58',-9,-37,9,-38,8,-34,-10,-32,-32,-32+Math.sin(t*9)*4,-27,-36,-32,-40);
+    c.restore();
+  }
+  return function draw(t,d,pos,lean,g,burst){
+    c.fillStyle=sky;c.fillRect(0,0,W,H);
+    for(let i=1;i<75;i++)dot(i*113%480,i*i%90,.7+.35*Math.sin(i+t*3),'#fff8df');
+    dot(350,65,35,'#ffd79926');dot(350,65,24,'#fff3c5');
+    for(let i=0;i<8;i++){
+      const x=i*79-36,y=42+(i*31)%58;
+      poly('#58639b',x-118,132,x,y,x+95,132);
+      poly('#333f73',x,y,x+95,132,x+21,114);
+      poly('#f4c3cf',x-42,y+(132-y)*.36,x,y,x+30,y+(132-y)*.32,x+4,y+11,x+7,y+22,x-8,y+14);
+    }
+    for(let i=0;i<65;i++){
+      const x=i*8,y=113+Math.sin(i*.5)*5-Math.abs(x-240)*.095;
+      c.fillStyle='#253365';c.fillRect(x,y,9,50);dot(x,y+4,1.2,'#ffdf87');
+    }
+    const van=240+40*Math.sin(d*1.7);
+    const center=z=>van+(240-van)*z+Math.sin(d*2)*55*z*(1-z);
+    poly('#91a5d9',0,125,480,125,480,H,0,H);
+    poly('#c8def6',van-24,125,van+24,125,550,H,-70,H);
+    for(let i=0;i<36;i++){
+      const z=((i/36+d*.85)%1)**2,x=center(z),y=125+z*194;
+      for(const side of [-1,1]){
+        const a=x+side*(24+268*z);
+        poly('#f3fcff',a,y,a+side*4*z,y,a+side*34*z,y+24*z,a+side*28*z,y+24*z);
+      }
+    }
+    for(let i=0;i<16;i++){
+      const z=((16-i+(d*6%1))/16)**2,y=125+z*198;
+      for(const side of [-1,1])pine(center(z)+side*(38+z*303),y,.11+z*1.65);
+    }
+    if(g!==null){
+      const y=152+g*108;
+      for(const side of [-1,1]){
+        const x=240+side*(84+g*34),r=52+g*33;
+        for(const sign of [-1,1]){
+          c.fillStyle='#2a385b';c.fillRect(x+sign*r-2,y-44-g*47,4,44+g*47);
+          dot(x+sign*r,y-44-g*47,4,side<0?'#00bba8':'#f45a3d');
+        }
+      }
+    }
+    const x=240+pos*118;
+    for(let i=0;i<34;i++){
+      const z=(i/34+t*2)%1,side=i%2?1:-1;
+      dot(x+side*(15+z*45)-lean*z*40,262+z*z*45-(i%7)*z*5,1+z*3,'#ffffffc9');
+    }
+    rider(x,261+Math.sin(t*8)*1.6,lean,t);
+    for(let i=0;i<64;i++)dot((i*79+t*11)%480,(i*i*27+t*(16+i%45))%310,i%3*.6+.4,'#ffffffaa');
+    if(burst>0)for(let i=0;i<32;i++){
+      const u=1-burst;
+      dot(x+Math.cos(i*5)*u*160,225-Math.sin(i*5)*u*142-80*u+120*u*u,burst*4,i%2?'#ffad32':'#00ac92');
+    }
+  };
+}
+function snowRun(deck){
+  const root=el('section',{class:'snow-run','aria-label':'夜滑挑战'});
+  root.innerHTML='<div class="snow-top"><b>夜滑 · 漢字山道</b><span></span></div><div class="snow-scene"><canvas width="480" height="310" aria-hidden="true"></canvas><div class="snow-word" role="status"></div><div class="snow-gates"></div></div><div class="snow-info"></div><div class="snow-keys"></div><div class="snow-review"></div>';
+  const get=s=>$(s,root),scene=get('.snow-scene'),draw=nightSlope(get('canvas'));
+  const title=get('.snow-top b'),score=get('.snow-top span'),word=get('.snow-word'),info=get('.snow-info'),keys=get('.snow-keys'),review=get('.snow-review');
+  const record='n2-snow-'+currentId,pk=pack();
+  let best=lsGet(record,0),phase='ready',rounds=[],i=0,points=0,chain=0,mistakes=[],lane=0,pos=0,progress=0,d=0,t=0,burst=0,slow=false,wait=0;
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const gates=[-1,1].map(side=>{
+    const b=questButton('',()=>steer(side),'snow-gate');get('.snow-gates').append(b);return b;
+  });
+  function buttons(...pairs){keys.replaceChildren(...pairs.map(([label,fn])=>questButton(label,fn,'snow-btn')));}
+  function display(){
+    score.textContent=phase==='ready'?'最佳 '+best:points+' 分 · '+chain+' 连过';
+    gates.forEach(b=>b.hidden=!['run','pause'].includes(phase));
+  }
+  function home(){
+    root.removeAttribute("data-active");phase='ready';pos=lane=progress=0;review.replaceChildren();display();
+    title.textContent='夜滑 · 漢字山道';word.textContent='白銀峠';
+    info.textContent='两趟十道门。先听音，后认字。左右换道，提前冲门有加分。';
+    buttons(['开始夜滑',start],['怎么玩',()=>{info.textContent='点左门或右门换道，过线前能反悔。再点同一扇门加速通过。键盘用 ← → 和空格。';}]);
+  }
+  function start(){
+    const seed=String(Math.random());
+    rounds=[0,1].flatMap(lap=>seededShuffle(deck,seed+lap).map(q=>{
+      const name=q.q.match(/【([^】]+)】/)?.[1]||q.q,answer=q.options[q.answer];
+      const others=seededShuffle(q.options.filter(o=>o!==answer),seed+q.q);
+      const choices=seededShuffle([answer,others[lap%others.length]],seed+lap+name);
+      return {name,answer,choices,index:pk.vocab.findIndex(w=>w.w===name&&w.r===answer)};
+    }));
+    points=chain=i=0;mistakes=[];review.replaceChildren();
+    root.dataset.active="1";root.scrollIntoView({block:'center'});begin();
+  }
+  function hear(r,rate=.9){speak(r.answer,{rate,key:r.index<0?undefined:'V'+r.index+'w'});}
+  function begin(){
+    const r=rounds[i];phase='run';progress=lane=burst=0;slow=false;
+    title.textContent=(i<deck.length?'听音':'认字')+'　'+(i+1)+' / '+rounds.length;
+    word.textContent=r.name;
+    gates.forEach((b,j)=>{b.textContent=r.choices[j];b.classList.remove('chosen');b.disabled=false;});
+    info.textContent='左右滑或点门换道 · 再点冲门';
+    buttons(['慢放重听',()=>{slow=true;progress=Math.min(progress,.25);hear(r,.65);info.textContent='慢速练习 · 本门不计速度分';}],['暂停',pause],['退出',exit]);
+    display();if(i<deck.length)hear(r);
+  }
+  function pause(){
+    if(phase!=='run')return;
+    const saved=[...keys.children];phase='pause';gates.forEach(b=>b.disabled=true);
+    buttons(['继续滑行',()=>{phase='run';gates.forEach(b=>b.disabled=false);keys.replaceChildren(...saved);}],['退出',exit]);
+  }
+  function exit(){stopAll();home();}
+  function steer(side){
+    if(phase!=='run')return;
+    if(lane===side){cross(true);return;}
+    lane=side;gates.forEach((b,j)=>b.classList.toggle('chosen',side===j*2-1));
+    if(!slow)info.textContent='再点冲门抢分，或换到另一边';
+  }
+  function cross(boost){
+    const r=rounds[i],ok=r.choices[(lane+1)/2]===r.answer;
+    phase='result';wait=0;
+    if(ok){
+      const bonus=boost&&!slow?Math.ceil((1-progress)*50):0;
+      const gain=100+Math.min(chain,5)*10+bonus;
+      points+=gain;chain++;burst=1;
+      info.textContent='穿门成功  +'+gain+(bonus?'　含速度加分 '+bonus:'');
+    }else{
+      chain=0;mistakes.push(r);hear(r,.72);
+      info.textContent='这次走偏了，听一遍再出发。';
+    }
+    word.textContent=r.name+'　'+r.answer;display();
+    buttons([ok?'继续 →':'记住了，继续',advance],['再听',()=>hear(r,.7)],['退出',exit]);
+    if(!ok&&r.index>=0)info.textContent=pk.vocab[r.index].zh+' · '+(pk.vocab[r.index].note||'跟读一次再走。');
+  }
+  function advance(){
+    if(phase!=='result')return;
+    if(++i<rounds.length){begin();return;}
+    phase='finish';const improved=points>best;
+    if(improved){best=points;lsSet(record,best);}
+    title.textContent='抵达山脚';word.textContent=improved?'新纪录！':'完赛';
+    info.textContent='通过 '+(rounds.length-mistakes.length)+' / '+rounds.length+'　个人最佳 '+best+' 分';
+    buttons(['再滑一局',start],['回到地图',exit]);
+    for(const r of new Map(mistakes.map(r=>[r.name,r])).values())review.append(questButton('▶ '+r.name+'　'+r.answer,()=>hear(r,.75),'snow-btn'));
+    display();
+  }
+  let swipe=null,ignoreClick=0;
+  scene.addEventListener('pointerdown',e=>{if(e.isPrimary)swipe=[e.clientX,e.clientY];});
+  scene.addEventListener('pointercancel',()=>{swipe=null;});
+  scene.addEventListener('pointerup',e=>{
+    if(!swipe||!e.isPrimary)return;
+    const dx=e.clientX-swipe[0],dy=e.clientY-swipe[1];swipe=null;
+    if(Math.abs(dx)>28&&Math.abs(dx)>Math.abs(dy)){
+      ignoreClick=performance.now()+250;steer(Math.sign(dx));
+    }
+  });
+  scene.addEventListener('click',e=>{if(e.detail&&performance.now()<ignoreClick)e.stopPropagation();},true);
+  function keyboard(e){
+    if(!root.isConnected||e.repeat||e.altKey||e.ctrlKey||e.metaKey||phase!=='run'||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;
+    if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();steer(e.key==='ArrowLeft'?-1:1);}
+    else if(e.code==='Space'&&lane&&(!root.contains(e.target)||gates.includes(e.target))){e.preventDefault();cross(true);}
+  }
+  const hide=()=>{if(document.hidden)pause();};
+  document.addEventListener('visibilitychange',hide);document.addEventListener('keydown',keyboard);
+  let last=performance.now();
+  function frame(now){
+    if(!root.isConnected){
+      document.removeEventListener('visibilitychange',hide);document.removeEventListener('keydown',keyboard);return;
+    }
+    requestAnimationFrame(frame);
+    const dt=Math.max(0,Math.min(.06,(now-last)/1000));last=now;
+    if(phase==='pause'||root.getBoundingClientRect().bottom<0||root.getBoundingClientRect().top>innerHeight){if(phase==='run')pause();return;}
+    if(!reduced){t+=dt;d+=dt*(phase==='run'?(slow ? .12 : .46+chain*.025):.11);}
+    if(phase==='run'){
+      progress=Math.min(1,progress+dt/(slow?10:Math.max(3.2,5.8-chain*.32)));
+      if(!lane&&progress>=.87){progress=.87;info.textContent='等你选路 · 点左门或右门';}
+      if(progress>=1)cross(false);
+      gates.forEach((b,j)=>{
+        b.style.left=(50+(j*2-1)*(84+progress*34)/4.8)+'%';
+        b.style.top=((152+progress*61-25)/3.1)+'%';
+      });
+    }
+    if(phase==='result'&&chain>0&&!document.hidden&&(wait+=dt)>1.05)advance();
+    pos+=(lane-pos)*(1-Math.exp(-dt*12));
+    draw(t,d,pos,(lane-pos)*.65,phase==='run'?progress:null,reduced?0:burst);
+    burst=Math.max(0,burst-dt*.88);
+  }
+  home();requestAnimationFrame(frame);return root;
+}
 function vQuest(v){
   const state=questState(),deck=questDeck(),{counts,xp}=questScore(state);
   const next=deck.findIndex((items,i)=>counts[i]<items.length);
@@ -948,7 +1176,7 @@ function vQuest(v){
   footer.append(el('div',{},next<0?`<b>四关完成 · +${xp} XP</b><small>订正 ${recovered} 题 · 最高 ${state.best||0} 连对</small>`:
     `<b>${questNames[next]}　${counts[next]} / ${deck[next].length}</b><small>${questHints[next]}</small>`));
   footer.append(next<0?questButton('继续读解 →',()=>go('read'),'quest-cta'):questButton(counts[next]||Object.keys(state.misses).length?'继续挑战 →':next?'进入下一关 →':'开始冒险 →',()=>questHome(next),'quest-cta'));
-  land.append(hud,map,footer);world.append(land);
+  land.append(hud,map,footer);world.append(snowRun(deck[0]),land);
   const week=el('section',{class:'panel'});
   const days=Array.from({length:7},(_,i)=>addDaysISO(TODAY,i-6));
   const hits=days.filter(date=>activeDay(store.progress.days[date])).length;
