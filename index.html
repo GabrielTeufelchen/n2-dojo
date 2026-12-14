@@ -327,6 +327,21 @@ mark.blank{background:var(--mark);color:var(--mark-ink);border-radius:4px;paddin
 .quest-fight .quest-cta{background:#ffda76;justify-self:stretch;margin-bottom:5px}
 .quest-fight .opt.right{box-shadow:inset 4px 0 var(--ok)}
 .quest-fight .opt.wrong{box-shadow:inset 4px 0 var(--ng)}
+.kana-play{display:grid;gap:14px;min-width:0;padding:8px 0}
+.kana-tiles{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.kana-cell,.kana-tile{display:grid;place-items:center;min-width:46px;height:50px;padding:0 7px;border-radius:10px;line-height:1;font-size:21px;font-weight:700}
+.kana-cell{border:2px dashed var(--line);color:var(--muted);font-size:14px}
+.kana-cell.current{border-color:var(--ai);background:var(--ai-soft);color:var(--ai)}
+.kana-cell.filled{border:2px solid var(--ok);background:var(--ok-soft);color:var(--ok);font-size:21px}
+.kana-tile{border:1px solid var(--line);background:var(--card);color:var(--ink);box-shadow:0 3px 0 var(--line);min-width:52px}
+.kana-tile:active,.kana-tile:disabled{box-shadow:none;transform:translateY(3px)}
+.kana-tile:disabled{opacity:.32;cursor:default}
+.kana-tile.suggest{background:#ffda76;color:#332408}
+.kana-tile.retry{border-color:var(--ng);background:var(--ng-soft)}
+.kana-tip{color:var(--ai);font-size:14px}
+.kana-guide{padding:12px 14px;background:var(--ai-soft);border-radius:10px;font-size:14px}
+.kana-guide b{font-size:20px}
+@media(max-width:480px){.kana-tiles{gap:6px}.kana-cell,.kana-tile{min-width:44px;height:46px}.kana-play .row{gap:6px}}
 .quest-fight .stem{font-size:21px;line-height:1.8}
 .quest-fight .opt{min-height:50px}
 .quest-pips{display:flex;gap:6px}
@@ -846,7 +861,7 @@ function drawTrail(canvas,step){
   sprite.forEach((row,j)=>[...row].forEach((p,i)=>{if(palette[p])rect(x+i-4,y+j-8,1,1,palette[p]);}));
 }
 const questNames=['汉字山道','听力溪谷','语法松林','记忆鸟居'];
-const questHints=['先自己写出读音，也可以看四个选项。','先听一遍，抓住转折和最后的决定。','把句子补全，说说为什么这样接。','到期错题优先，再抽取前几天的知识点。'];
+const questHints=['先听再拼，拼错不扣分。卡住就点「教我读」。','先听一遍，抓住转折和最后的决定。','把句子补全，说说为什么这样接。','到期错题优先，再抽取前几天的知识点。'];
 let questRound=null;
 function questKey(q){return qid(q._orig||q);}
 function questState(){return activity().quest||={wins:{},misses:{}};}
@@ -950,6 +965,108 @@ function vQuest(v){
   world.append(el('div',{class:'small muted'},`本轮教材 ${esc(state.pack)} · 冒险计入每日 2 小时。听力、阅读和专项练习可在下方继续。`));
   v.append(world);
 }
+function readingKeys(value){
+  const kana='あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわをんがぎぐげござじずぜぞだぢづでどばびぶべぼぱぴぷぺぽー';
+  const latin='a i u e o ka ki ku ke ko sa shi su se so ta chi tsu te to na ni nu ne no ha hi fu he ho ma mi mu me mo ya yu yo ra ri ru re ro wa wo n ga gi gu ge go za ji zu ze zo da ji zu de do ba bi bu be bo pa pi pu pe po -'.split(' ');
+  const beats=morae(value);
+  let out='',double=false;
+  for(const [i,beat] of beats.entries()){
+    if(beat==='っ'){double=true;continue;}
+    let part=latin[kana.indexOf(beat[0])];
+    if(!part)return '';
+    if(beat.length>1){
+      const vowel={'ゃ':'a','ゅ':'u','ょ':'o'}[beat[1]];
+      if(!vowel)return '';
+      part=part.slice(0,-1)+(['shi','chi','ji'].includes(part)?'':'y')+vowel;
+    }
+    if(beat==='ん'&&/^[あいうえおやゆよ]/.test(beats[i+1]||''))part="n'";
+    out+=(double?part[0]:'')+part;
+    double=false;
+  }
+  return out;
+}
+function normalizeKeys(s){
+  return s.toLowerCase().replace(/sya|syu|syo/g,m=>'sh'+m[2])
+    .replace(/[ct]y([auo])/g,'ch$1').replace(/[jz]y([auo])/g,'j$1')
+    .replaceAll('si','shi').replaceAll('ti','chi').replaceAll('tu','tsu')
+    .replace(/(^|[^sc])hu/g,'$1fu').replaceAll('zi','ji').replace(/nn(?=$|[^aeiouyn])/g,'n');
+}
+
+function kanaPuzzle(task,q,pk,form,options,reveal){
+  const answer=q.options[q.answer],beats=morae(answer);
+  const target=q.q.match(/【([^】]+)】/)?.[1];
+  const index=pk.vocab.findIndex(v=>v.w===target&&v.r===answer);
+  const word=pk.vocab[index];
+  const sounds={'開演':'かい・えん','楽屋':'がく・や','合図':'あい・ず','稽古':'けい・こ','拍手':'はく・しゅ'};
+  const guide=sounds[target]?.replaceAll('・','')===answer?sounds[target]:beats.join('・');
+  const puzzle=el('section',{class:'kana-play','aria-label':'听音拼假名'});
+  const controls=el('div',{class:'row'});
+  const hear=rate=>speak(answer,{rate,key:index>=0?'V'+index+'w':undefined});
+  controls.append(questButton('▶ 听读音',()=>hear(.9),'btn pri'),questButton('慢一点',()=>hear(.62),'btn small'));
+  if(word)controls.append(questButton('听整句',()=>speak(word.ex,{key:'V'+index+'e'}),'btn small'));
+  const slots=el('div',{class:'kana-tiles','aria-label':'已经拼出的读音'});
+  const bank=el('div',{class:'kana-tiles','aria-label':'可选假名'});
+  const status=el('div',{class:'kana-tip',role:'status'});
+  const hint=el('div',{class:'kana-guide',hidden:''});
+  const row=el('div',{class:'row'});
+  const hintBtn=questButton('教我读',()=>{
+    hint.hidden=!hint.hidden;
+    hintBtn.textContent=hint.hidden?'教我读':'收起提示';
+    if(!hint.hidden)hear(.7);
+  },'btn small');
+  const write=questButton('打罗马音',()=>{
+    puzzle.hidden=true;form.hidden=false;$('input',form).focus();
+  },'btn small');
+  const toggle=questButton('返回拼字',()=>{form.hidden=true;options.hidden=true;puzzle.hidden=false;},'btn small');
+  form.prepend(toggle);
+  form.hidden=true;
+  hint.append(el('b',{lang:'ja'},esc((target||'')+'　'+guide+'　'+readingKeys(answer))),el('div',{},esc(word?.note||'跟着读一遍，再把提示收起来。')));
+  let cursor=0,misses=0;
+  const cells=beats.map((beat,i)=>{
+    const cell=el('span',{class:'kana-cell',lang:'ja'},String(i+1));
+    slots.append(cell);return cell;
+  });
+  function prompt(){
+    cells[cursor].classList.add('current');
+    status.textContent=cursor?'已拼对 '+cursor+' 拍，继续！':'共 '+beats.length+' 拍 · 按听到的顺序点假名。';
+  }
+  const decoys=[...new Set(q.options.flatMap(morae))].filter(s=>!beats.includes(s));
+  const choices=seededShuffle([...beats,...decoys.slice(0,2)],TODAY+answer);
+  for(const beat of choices){
+    const tile=questButton(beat,()=>{
+      if(tile.disabled||cursor>=beats.length)return;
+      const expected=beats[cursor];
+      if(beat!==expected){
+        misses++;
+        status.textContent='第 '+(cursor+1)+' 拍再听听。'+(misses>=2?'试试「'+expected+'」。':'前面拼对的都保留。');
+        tile.classList.add('retry');
+        setTimeout(()=>tile.classList.remove('retry'),450);
+        if(misses>=2)[...bank.children].find(b=>!b.disabled&&b.textContent===expected)?.classList.add('suggest');
+        hear(.65);return;
+      }
+      tile.disabled=true;
+      for(const b of bank.children)b.classList.remove('suggest');
+      const cell=cells[cursor++];
+      cell.className='kana-cell filled';cell.textContent=beat;misses=0;
+      if(cursor<beats.length){prompt();return;}
+      hear(.82);
+      bank.hidden=true;hint.hidden=true;row.hidden=true;
+      status.textContent='拼对了！跟读一次，再凭记忆选出读音。';
+      const recall=questButton('盖住读音，挑战一下 →',()=>{
+        puzzle.remove();reveal();$('button',options)?.focus({preventScroll:true});
+      },'quest-cta');
+      puzzle.append(recall);
+    },'kana-tile');
+    tile.lang='ja';bank.append(tile);
+  }
+  prompt();
+  row.append(hintBtn,write,questButton('看选项',()=>{puzzle.remove();reveal();},'btn small'));
+  if(word)controls.append(el('span',{class:'small muted'},esc(word.zh)));
+  puzzle.append(controls,slots,status,bank,hint,row);
+  options.addEventListener('click',e=>{if(e.target.closest('button.opt')){form.remove();puzzle.remove();}},{capture:true});
+  task.insertBefore(puzzle,form);
+}
+
 function questFight(v,state,i){
   const items=state.deck[i],remaining=items.filter(x=>!state.wins[questKey(x)]);
   remaining.sort((a,b)=>(state.misses[questKey(a)]||0)-(state.misses[questKey(b)]||0));
@@ -1037,16 +1154,37 @@ function questFight(v,state,i){
     options.hidden=true;
     $('.wr-blind-gate',task)?.remove();
     const form=el('form',{class:'row'});
-    const input=el('input',{'aria-label':'输入假名',placeholder:'直接写假名',lang:'ja',autocomplete:'off',style:'min-width:0;width:9em;flex:1;padding:9px;background:var(--paper);border:1px solid var(--line);border-radius:8px'});
+    const input=el('input',{'aria-label':'输入假名',placeholder:'罗马音或假名',lang:'en',autocapitalize:'off',spellcheck:'false',autocorrect:'off',autocomplete:'off',style:'min-width:0;width:9em;flex:1;padding:9px;background:var(--paper);border:1px solid var(--line);border-radius:8px'});
     const submit=el('button',{type:'submit',class:'btn pri'},'核对');
-    const reveal=()=>{form.remove();options.hidden=false;};
-    const show=questButton('看选项',reveal,'btn');
+    const reveal=()=>{$('.kana-play',task)?.remove();form.remove();options.hidden=false;};
+    const show=questButton('直接四选一',reveal,'btn');
     const kana=t=>t.normalize('NFKC').replace(/\s/g,'').replace(/[ァ-ヶ]/g,ch=>String.fromCharCode(ch.charCodeAt(0)-96));
+    const imeNote=el('div',{class:'small muted',role:'status',style:'flex-basis:100%'},'英文键盘直接打罗马音，也可以输入假名。');
+    function checkConversion(){
+      if(!/[一-鿿々]/.test(input.value))return false;
+      imeNote.textContent='输入法已转成汉字。直接选读音就好，不扣分。';
+      options.hidden=false;
+      return true;
+    }
+    input.oninput=e=>{
+      if(!e.isComposing&&!checkConversion()){
+        options.hidden=true;
+        imeNote.textContent='英文键盘直接打罗马音，也可以输入假名。';
+      }
+    };
+    input.oncompositionend=checkConversion;
     form.onsubmit=e=>{
       e.preventDefault();
       const typed=kana(input.value);
-      if(!/^[ぁ-んー]+$/.test(typed)){toast('请用假名作答，或点「看选项」');return;}
-      const chosen=q.options.findIndex(o=>kana(o)===typed);
+      if(checkConversion())return;
+      const latin=/^[a-z'-]+$/i.test(typed);
+      if(!latin&&!/^[ぁ-んー]+$/.test(typed)){imeNote.textContent='请填罗马音或假名，也可以点「返回拼字」。';return;}
+      const chosen=q.options.findIndex(o=>latin?normalizeKeys(typed)===readingKeys(kana(o)):kana(o)===typed);
+      if(latin&&chosen<0){
+        imeNote.textContent='还差一点，试试听音拼字，或直接选读音。';
+        options.hidden=false;
+        return;
+      }
       if(chosen<0){
         const extra=el('button',{class:'opt',type:'button'},esc(input.value));
         extra.disabled=true;extra.classList.add('wrong');
@@ -1063,7 +1201,8 @@ function questFight(v,state,i){
       }
       reveal();options.children[chosen].click();
     };
-    form.append(input,submit,show);task.insertBefore(form,options);
+    form.append(input,submit,show,imeNote);task.insertBefore(form,options);
+    kanaPuzzle(task,q,pk,form,options,reveal);
   }
   box.append(task,feedback,next);v.append(box);
 }
