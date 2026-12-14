@@ -44,7 +44,7 @@
 .dr-label{display:block;margin:16px 0 8px}
 .dr-submit{margin:16px 0 0;width:100%}
 .dr-link{border:none;border-radius:12px;display:flex;align-items:center;text-align:left;gap:14px;padding:8px;background:#162939;color:#fff5d9;font-size:16px}
-.dr-link:before{content:'';width:56px;height:56px;border-radius:8px;background:url(ren-scenes.png) 0 0/300% auto}
+.dr-link:before{content:'';width:56px;height:56px;border-radius:8px;background:url(ren-scenes.png?v=6) 0 0/300% auto}
 .dr-link:after{content:'→';margin-left:auto;margin-right:12px;color:#ffcf8a}
 @media(max-width:760px){
  .dr-shelf,.dr-area{grid-template-columns:1fr;gap:12px}
@@ -101,7 +101,7 @@
 .ren-test.miss b{color:var(--honey)}
 .ren-test .dr-btn{text-align:left}
 .ren-body{grid-column:1/-1;max-width:430px;width:100%;margin:auto;scroll-margin-top:75px}
-.ren-board{background:url(ren-shorts.png) center/100% auto;position:relative;aspect-ratio:2/3;width:min(100%,42vh);margin:10px auto;border-radius:14px}
+.ren-board{background:url(ren-shorts.png?v=6) center/100% auto;position:relative;aspect-ratio:2/3;width:min(100%,42vh);margin:10px auto;border-radius:14px}
 .ren-board.face{background-size:480% auto;background-position:50% 1.7027%;aspect-ratio:1;width:100%}
 .ren-marker{position:absolute;transform:translate(-50%,-50%);border:0;background:transparent;width:9%;height:5.7%;display:grid;place-items:center;padding:0;touch-action:manipulation}
 .face .ren-marker{height:8%}
@@ -113,9 +113,9 @@
 @media(prefers-reduced-motion:no-preference){.ren-marker.picked:after{animation:ren-ping .75s ease-out 2}@keyframes ren-ping{to{transform:scale(2);opacity:0}}}
 @media(max-width:400px){.dr-shots .dr-dot{width:25px;height:28px}.dr-shots{gap:2px;padding-inline:3px}}
 
-.ren-board.briefs{background-image:url(ren-briefs.png)}
+.ren-board.briefs{background-image:url(ren-briefs.png?v=6)}
 
-.dr-pic.dr-court:before,.dr-screen .dr-pic[class*="dr-frame"]:before{background-image:url(ren-scenes.png);background-size:300% auto}
+.dr-pic.dr-court:before,.dr-screen .dr-pic[class*="dr-frame"]:before{background-image:url(ren-scenes.png?v=6);background-size:300% auto}
 .dr-frame1:before{background-position:50% 0}
 .dr-frame2:before{background-position:100% 0}
 .dr-frame3:before{background-position:0 50%}
