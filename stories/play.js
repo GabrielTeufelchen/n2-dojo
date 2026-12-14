@@ -3,6 +3,9 @@ window.storyTheatre=function(host){
   const library=window.dojoEpisodes, storage='n2-theatre-v1';
   const state=lsGet(storage,{stories:{},active:''});
   let id=library[state.active]?state.active:'',player;
+  const voices={84:'低沉温柔',21:'轻松明朗',12:'清亮少年感'};
+  let ren=Number(lsGet('n2-ren-voice',84));
+  if(!Object.hasOwn(voices,ren))ren=84;
   const names={desk:'前台 · 美咲',light:'灯光师 · 直人',stage:'演员 · 香织'};
   const records=[
     ['19:25　舞台录像','香织走上舞台。当天正式开演时间为 19:30。'],
@@ -15,7 +18,9 @@ window.storyTheatre=function(host){
   function art(key){return el('div',{class:'dr-pic dr-'+key,'aria-hidden':'true'});}
   function play(file,text,rate=1){
     stopAudio();if(tts.ok)speechSynthesis.cancel();
-    const a=player=curAudio=new Audio('stories/voice/'+file+'.mp3');
+    const isRen=/^court-[a-z]+$/.test(file);
+    const folder=isRen&&ren!==84?'voice/ren'+ren:'voice';
+    const a=player=curAudio=new Audio('stories/'+folder+'/'+file+'.mp3'+(isRen?'?v=2':''));
     a.playbackRate=rate;
     const reset=()=>{if(a===player)host.classList.remove('dr-playing');};
     const fallback=()=>{if(curAudio!==a)return;reset();curAudio=null;ttsSpeak(plain(text),{rate:rate*.9});};
@@ -35,7 +40,7 @@ window.storyTheatre=function(host){
       area.append(picture,panel);host.append(area);
       if(id==='booth')investigate(panel,s,d,auto);else chat(panel,s,d,auto);
     }
-    host.append(el('div',{class:'dr-credit'},'日语合成配音 · VOICEVOX：玄野武宏、雀松朱司、九州そら、青山龍星、冥鳴ひまり、No.7<br>剧情和结局保存在本浏览器，独立于每日答题进度。'));
+    host.append(el('div',{class:'dr-credit'},'日语合成配音 · VOICEVOX：剣崎雌雄、白上虎太郎、雀松朱司、九州そら、青山龍星、冥鳴ひまり、No.7<br>剧情和结局保存在本浏览器，独立于每日答题进度。'));
     save();if(scroll)host.scrollIntoView({block:'start'});
   }
   function menu(){
@@ -52,6 +57,13 @@ window.storyTheatre=function(host){
     const [,ja,zh,note,choices]=line;
     const box=el('div',{class:'dr-speech'}),row=el('div',{class:'dr-row'});
     row.append(el('b',{},esc(label)),btn('▶ 听',()=>play(key,ja),'dr-btn dr-sound'),btn('慢速',()=>play(key,ja,.74)));
+    if(id==='court'){
+      const picker=el('select',{'aria-label':'蓮的声线',class:'dr-btn'});
+      for(const v of [84,21,12])picker.append(new Option('声线 · '+voices[v],String(v)));
+      picker.value=String(ren);
+      picker.onchange=()=>{ren=Number(picker.value);lsSet('n2-ren-voice',ren);play(key,ja);};
+      row.append(picker);
+    }
     const sub=el('div',{class:'dr-ja',lang:'ja'},rb(ja));sub.hidden=hidden;
     if(hidden)row.append(btn('字幕',()=>{sub.hidden=!sub.hidden;}));
     const help=el('details',{class:'dr-help'},'<summary>中文与听辨提示</summary><p>'+esc(zh)+'</p>'+(choices||id==='booth'?'<p>'+gr(note)+'</p>':''));

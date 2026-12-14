@@ -10,6 +10,9 @@ function verify(name,line){
   assert.ok(line&&!/[一-龯々]/.test(line.replace(/\{[^{}|]+\|[ぁ-んー]+\}/g,'')),name+' needs a reading');
   const file=name+'.mp3';
   assert.ok(fs.statSync(path.join(dir,'voice',file)).size>1000,file);
+  if(/^court-[a-z]+$/.test(name))for(const variant of ['ren21','ren12']){
+    assert.ok(fs.statSync(path.join(dir,'voice',variant,file)).size>1000,variant+'/'+file);
+  }
   clips.add(file);
 }
 for(const [id,{nodes}] of Object.entries(scope.window.dojoEpisodes)){
