@@ -44,7 +44,7 @@ for(const [key,node] of Object.entries(scope.window.dojoEpisodes.court.nodes)){
   assert.ok(prompt&&answers[correct]&&tip,key);
   assert.equal(new Set(answers).size,3);
 }
-for(const file of ['body.png','briefs.png','faces.png','ren.png','terms/bonus.mp3'])assert.ok(fs.statSync(path.join(dir,file)).size>1000);
+for(const file of ['ren-shorts.png','ren-briefs.png','ren-scenes.png','terms/bonus.mp3'])assert.ok(fs.statSync(path.join(dir,file)).size>1000);
 scope.window.renWords.forEach(([w,k,zh,ex,x,y],i)=>{
   assert.ok(w&&k&&zh&&ex&&x>0&&x<100&&y>0&&y<100);
   assert.ok(fs.statSync(path.join(dir,'terms','word'+i+'.mp3')).size>1000);

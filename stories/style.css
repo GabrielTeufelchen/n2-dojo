@@ -44,7 +44,7 @@
 .dr-label{display:block;margin:16px 0 8px}
 .dr-submit{margin:16px 0 0;width:100%}
 .dr-link{border:none;border-radius:12px;display:flex;align-items:center;text-align:left;gap:14px;padding:8px;background:#162939;color:#fff5d9;font-size:16px}
-.dr-link:before{content:'';width:56px;height:56px;border-radius:8px;background:url(poster.png) 0 0/200% auto}
+.dr-link:before{content:'';width:56px;height:56px;border-radius:8px;background:url(ren-scenes.png) 0 0/300% auto}
 .dr-link:after{content:'→';margin-left:auto;margin-right:12px;color:#ffcf8a}
 @media(max-width:760px){
  .dr-shelf,.dr-area{grid-template-columns:1fr;gap:12px}
@@ -69,10 +69,6 @@
 .dr-screen .dr-pic{position:absolute;inset:0;min-height:0;aspect-ratio:1;opacity:0;transition:opacity .52s ease-in}
 .dr-screen .dr-pic.on,.dr-screen .dr-pic:only-of-type,.dr-screen .dr-booth,.dr-screen .dr-ramen,.dr-screen .dr-train{opacity:1}
 .dr-screen .dr-pic:before{width:101%;top:-.5%;left:-.5%;transform:none}
-.dr-screen .dr-pic[class*="dr-frame"]:before{background-image:url(ren.png)}
-.dr-frame2:before{background-position:100% 0}
-.dr-frame3:before{background-position:0 100%}
-.dr-frame4:before{background-position:100% 100%}
 .dr-stage .dr-caption{background:none;margin:0;padding:10px 3px;color:#dbe6ed;line-height:1.6;font-size:14px}
 .dr-shots{position:absolute;bottom:0;left:0;right:0;padding:26px 7px 8px;background:linear-gradient(transparent,#051526bb);display:flex;align-items:center;gap:4px}
 .dr-dot,.dr-rewind{border:1px solid #ffffff66;background:#132236bb;border-radius:18px;height:32px;color:white;padding:0;font-size:13px}
@@ -97,10 +93,6 @@
 @media(max-width:760px){.dr-area{grid-template-columns:1fr}.dr-stage{position:relative;top:0}.dr-screen{max-width:420px;margin:auto}.dr-stage .dr-caption{padding-bottom:0}}
 @media(max-width:370px){.dr-dot{width:27px;height:28px}.dr-shots{gap:2px}.dr-rewind{font-size:12px;padding:0 5px}}
 @media(prefers-reduced-motion:reduce){.dr-screen .dr-pic{transition:none}}
-.dr-screen .dr-pic:is(.dr-frame5,.dr-frame6,.dr-frame7,.dr-frame8):before{background-image:url(faces.png)}
-.dr-frame6:before{background-position:100% 0}
-.dr-frame7:before{background-position:0 100%}
-.dr-frame8:before{background-position:100% 100%}
 .ren-open{width:100%;margin-top:9px;background:#b9f0dd;color:#15303c;font-weight:bold}
 .ren-test{display:grid;gap:7px;border-left:3px solid var(--mint);padding:12px;background:#203b47;margin:12px 0;border-radius:8px;font-size:15px}
 .ren-test b{color:var(--mint)}
@@ -109,7 +101,7 @@
 .ren-test.miss b{color:var(--honey)}
 .ren-test .dr-btn{text-align:left}
 .ren-body{grid-column:1/-1;max-width:430px;width:100%;margin:auto;scroll-margin-top:75px}
-.ren-board{background:url(body.png) center/100% auto;position:relative;aspect-ratio:2/3;width:min(100%,42vh);margin:10px auto;border-radius:14px}
+.ren-board{background:url(ren-shorts.png) center/100% auto;position:relative;aspect-ratio:2/3;width:min(100%,42vh);margin:10px auto;border-radius:14px}
 .ren-board.face{background-size:480% auto;background-position:50% 1.7027%;aspect-ratio:1;width:100%}
 .ren-marker{position:absolute;transform:translate(-50%,-50%);border:0;background:transparent;width:9%;height:5.7%;display:grid;place-items:center;padding:0;touch-action:manipulation}
 .face .ren-marker{height:8%}
@@ -121,4 +113,14 @@
 @media(prefers-reduced-motion:no-preference){.ren-marker.picked:after{animation:ren-ping .75s ease-out 2}@keyframes ren-ping{to{transform:scale(2);opacity:0}}}
 @media(max-width:400px){.dr-shots .dr-dot{width:25px;height:28px}.dr-shots{gap:2px;padding-inline:3px}}
 
-.ren-board.briefs{background-image:url(briefs.png)}
+.ren-board.briefs{background-image:url(ren-briefs.png)}
+
+.dr-pic.dr-court:before,.dr-screen .dr-pic[class*="dr-frame"]:before{background-image:url(ren-scenes.png);background-size:300% auto}
+.dr-frame1:before{background-position:50% 0}
+.dr-frame2:before{background-position:100% 0}
+.dr-frame3:before{background-position:0 50%}
+.dr-frame4:before{background-position:50% 50%}
+.dr-frame5:before{background-position:100% 50%}
+.dr-frame6:before{background-position:0 100%}
+.dr-frame7:before{background-position:50% 100%}
+.dr-frame8:before{background-position:100% 100%}

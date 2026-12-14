@@ -72,11 +72,8 @@ window.storyTheatre=function(host){
       clearTimeout(timer);stopAudio();if(tts.ok)speechSynthesis.cancel();host.classList.remove('dr-playing');
       window.playBody($('.dr-area',host),play,()=>draw());
     },'dr-btn ren-open'),caption);
-    if(reaction){
-      const image=new Image();image.onerror=()=>show(2);image.src='stories/faces.png';
-    }
     const ready=new Image();ready.onload=()=>{if(opening&&!reduced&&index===0&&screen.isConnected)show(0,true);};
-    ready.onerror=()=>{if(!reaction)show(0);};ready.src='stories/ren.png';
+    ready.onerror=()=>{if(!reaction)show(0);};ready.src='stories/ren-scenes.png';
     return frame;
   }
   function draw(auto=false,scroll=true){
