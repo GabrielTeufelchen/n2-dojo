@@ -37,3 +37,15 @@ for(const [id,{nodes}] of Object.entries(scope.window.dojoEpisodes)){
 }
 assert.equal(clips.size,fs.readdirSync(path.join(dir,'voice')).filter(x=>x.endsWith('.mp3')).length);
 console.log('Verified story branches, reading markup and '+clips.size+' voice clips.');
+require('node:vm').runInNewContext(fs.readFileSync(path.join(dir,'practice.js'),'utf8'),scope);
+for(const [key,node] of Object.entries(scope.window.dojoEpisodes.court.nodes)){
+  if(!node[4])continue;
+  const [prompt,answers,correct,tip]=scope.window.renChecks[key];
+  assert.ok(prompt&&answers[correct]&&tip,key);
+  assert.equal(new Set(answers).size,3);
+}
+for(const file of ['body.png','briefs.png','faces.png','ren.png','terms/bonus.mp3'])assert.ok(fs.statSync(path.join(dir,file)).size>1000);
+scope.window.renWords.forEach(([w,k,zh,ex,x,y],i)=>{
+  assert.ok(w&&k&&zh&&ex&&x>0&&x<100&&y>0&&y<100);
+  assert.ok(fs.statSync(path.join(dir,'terms','word'+i+'.mp3')).size>1000);
+});

@@ -20,7 +20,7 @@ window.storyTheatre=function(host){
     stopAudio();if(tts.ok)speechSynthesis.cancel();
     const isRen=/^court-[a-z]+$/.test(file);
     const folder=isRen&&ren!==84?'voice/ren'+ren:'voice';
-    const a=player=curAudio=new Audio('stories/'+folder+'/'+file+'.mp3'+(isRen?'?v=2':''));
+    const a=player=curAudio=new Audio('stories/'+(/^(word[0-9]+|bonus)$/.test(file)?'terms':folder)+'/'+file+'.mp3'+(isRen?'?v=2':''));
     a.playbackRate=rate;
     const reset=()=>{if(a===player)host.classList.remove('dr-playing');};
     const fallback=()=>{if(curAudio!==a)return;reset();curAudio=null;ttsSpeak(plain(text),{rate:rate*.9});};
@@ -41,7 +41,11 @@ window.storyTheatre=function(host){
     const coffee=['cafe','date'].includes(d.at)||d.at==='rematch'&&d.log.at(-1)?.[0]==='cafe';
     const opening=d.at==='start';
     const captions=[s.intro,'球场边，蓮把球拍搁在长椅上，脱下汗湿的球衣。','他拿毛巾擦了擦脖子，转过身，等你回答。','车站旁的咖啡馆。窗外的电车开过去，他忽然笑了。','夜里，蓮发来一条语音。'];
-    const shots=[0,1,2,...(coffee||d.chapter==='date'&&night?[3]:[]),...(night?[4]:[])];
+    const reaction={bold:5,group:6,rain:6,rematch:coffee?7:0,date:7,worry:8,later:8}[d.at];
+    const shots=[0,1,2,...(coffee||d.chapter==='date'&&night&&!reaction?[3]:[]),...(night?[4]:[])];
+
+    captions.push('蓮愣了一下，耳朵红了。','他低下头，揉了揉后颈。','他终于忍不住笑出了声。','电话那头，他的声音突然急了。');
+    if(reaction)shots.push(reaction);
     const frames=shots.map(n=>{
       const pic=art(n?'frame'+n:'court');screen.prepend(pic);return pic;
     });
@@ -56,16 +60,23 @@ window.storyTheatre=function(host){
       frames.forEach((pic,j)=>{
         pic.classList.toggle('on',i===j);dots[j].setAttribute('aria-pressed',String(i===j));
       });
-      screen.className='dr-screen fx-'+(shots[i]===4?'night':shots[i]===3?'cafe':'court');
+      screen.className='dr-screen fx-'+([4,8].includes(shots[i])?'night':[3,7].includes(shots[i])?'cafe':'court');
       caption.textContent=shots[i]===4?'约会当晚 · 23:17　'+(d.chapter==='movie'?'电影散场后':'从咖啡馆回来后')+'，蓮发来一条语音。':captions[shots[i]];
       if(run&&(i<2||i===2&&shots.length>3))timer=setTimeout(()=>{if(screen.isConnected)show(i===2?shots.length-1:i+1,true);},i===0?1400:2600);
     }
     const replay=btn('↻ 换衣分镜',()=>show(0,true),'dr-rewind');
     controls.append(replay);screen.append(controls);
-    screen.addEventListener('click',e=>{if(!e.target.closest('button'))show((index+1)%shots.length);});
+    screen.addEventListener('click',e=>{if(!e.target.closest('button'))$('.ren-open',frame).click();});
     show(opening?0:shots.length-1);
+    frame.insertBefore(btn('点蓮学身体词汇 · 听音找位置',()=>{
+      clearTimeout(timer);stopAudio();if(tts.ok)speechSynthesis.cancel();host.classList.remove('dr-playing');
+      window.playBody($('.dr-area',host),play,()=>draw());
+    },'dr-btn ren-open'),caption);
+    if(reaction){
+      const image=new Image();image.onerror=()=>show(2);image.src='stories/faces.png';
+    }
     const ready=new Image();ready.onload=()=>{if(opening&&!reduced&&index===0&&screen.isConnected)show(0,true);};
-    ready.onerror=()=>show(0);ready.src='stories/ren.png';
+    ready.onerror=()=>{if(!reaction)show(0);};ready.src='stories/ren.png';
     return frame;
   }
   function draw(auto=false,scroll=true){
@@ -112,7 +123,41 @@ window.storyTheatre=function(host){
     if(auto)play(key,ja);
   }
   function reset(){
-    const d=data();d.at='start';d.log=[];d.heard=[];delete d.result;delete d.witness;delete d.accuse;delete d.proof;draw(true);
+    const d=data();d.at='start';d.log=[];d.answers={};d.heard=[];delete d.result;delete d.witness;delete d.accuse;delete d.proof;draw(true);
+  }
+  function readIntent(panel,d,options,row){
+    const [question,answers,key,tip]=window.renChecks[d.at],answersSoFar=d.answers||={};
+    const box=el('div',{class:'ren-test'}),label=el('b',{},question);
+    box.append(el('small',{},'先听懂，再回复 · 本路线首次答对两句解锁花絮'));
+    const help=$('.dr-speech .dr-help',panel);
+    const mark=()=>{
+      const i=answersSoFar[d.at],ok=i===key;
+      box.replaceChildren(el('b',{},ok?'✓ 听懂了':'再听这个细节'),el('p',{},(ok?'':'答案 · '+answers[key]+'。')+gr(tip)));
+      box.classList.toggle('miss',!ok);
+      if(!ok)box.append(btn('▶ 重听这句',()=>play('court-'+d.at,library.court.nodes[d.at][1],.8)));
+      row.hidden=options.hidden=help.hidden=false;
+    };
+    panel.insertBefore(box,row);
+    if(Object.hasOwn(answersSoFar,d.at)){mark();return;}
+    row.hidden=options.hidden=help.hidden=true;box.append(label);
+    for(const i of seededShuffle([0,1,2],String(Math.random()))){
+      box.append(btn(answers[i],()=>{answersSoFar[d.at]=i;save();mark();}));
+    }
+  }
+  function report(panel,d){
+    const seen=[...new Set(d.log.map(entry=>entry[0]))].filter(k=>Object.hasOwn(d.answers||{},k));
+    if(!seen.length)return;
+    const missed=seen.filter(k=>d.answers[k]!==window.renChecks[k][2]),n=seen.length-missed.length;
+    const box=el('div',{class:'ren-test'},'<b>这条路线 · 首次听懂 '+n+' / '+seen.length+'</b>');
+    for(const k of missed){
+      const node=library.court.nodes[k];
+      const summary=el('details',{class:'dr-help'},'<summary>'+esc(window.renChecks[k][0])+'</summary><div>'+rb(node[1])+'</div><p>'+gr(window.renChecks[k][3])+'</p>');
+      summary.append(btn('▶ 重听',()=>play('court-'+k,node[1])));box.append(summary);
+    }
+    if(n>=2){
+      box.append(btn('▶ 解锁花絮 · 蓮没发出的语音',()=>play('bonus','実はさ、君を誘う前に、鏡の前で三回も練習したんだ。')),el('details',{class:'dr-help'},'<summary>花絮字幕</summary>'+rb('{実|じつ}はさ、{君|きみ}を{誘|さそ}う{前|まえ}に、{鏡|かがみ}の{前|まえ}で{三回|さんかい}も{練習|れんしゅう}したんだ。')+'<p>其实，约你之前我对着镜子练了足足三遍。</p>'));
+    }else box.append(el('small',{},'一条路线首次听懂两句，就能解锁未发送的语音。'));
+    panel.append(box);
   }
   function chat(panel,s,d,auto){
     const line=s.nodes[d.at],choices=line[4],last=d.log.at(-1);
@@ -125,22 +170,24 @@ window.storyTheatre=function(host){
     }
     speech(panel,id+'-'+d.at,line,s.speaker,auto,id==='train'&&!!choices);
     if(choices){
-      const row=el('div',{class:'dr-row'},'<b>'+(id==='train'?'你准备怎么走？':'你怎么回复？')+'</b>');
+      const row=el('div',{class:'dr-row'},'<b>'+(id==='train'?'你准备怎么走？':id==='court'?'自由回复 · 不计分':'你怎么回复？')+'</b>');
       const hints=el('div',{class:'dr-options'});
       row.append(btn('查看中文',()=>hints.classList.toggle('show')));
       panel.append(row,hints);
       choices.forEach(([ja,zh,next],j)=>{
-        const item=el('div',{class:'dr-choice'}),b=btn('',()=>{d.log.push([d.at,j]);d.at=next;draw(true);},'dr-send');
+        const item=el('div',{class:'dr-choice'}),b=btn('',()=>{if(hints.hidden)return;d.log.push([d.at,j]);d.at=next;draw(true);},'dr-send');
         b.innerHTML='<span lang="ja">'+rb(ja)+'</span><small>'+esc(zh)+'</small>';
         const listen=btn('▶',()=>play(id+'-'+d.at+'-'+j,ja),'dr-listen');
         listen.setAttribute('aria-label','试听选项 '+(j+1));item.append(b,listen);hints.append(item);
       });
+      if(id==='court')readIntent(panel,d,hints,row);
     }else{
       if(!d.ends.includes(d.at))d.ends.push(d.at);
       const pool=Object.keys(s.nodes).filter(k=>!s.nodes[k][4]&&s.nodes[k][3].startsWith(sequel?'后日谈':'结局'));
       panel.append(el('div',{class:'dr-final',role:'status'},'<b>'+esc(line[3])+'</b><br>已解锁 '+pool.filter(k=>d.ends.includes(k)).length+' / '+pool.length+' 个'+(sequel?'番外结局':'结局')));
       if(id==='court'&&['date','movie'].includes(d.at))panel.append(btn('▶ 继续 · 约会当晚的语音',()=>{d.chapter=d.at;d.at='follow';draw(true);},'dr-btn dr-submit'));
     }
+    if(!choices&&id==='court')report(panel,d);
     if(last){
       const recap=el('details',{class:'dr-help'},'<summary>聊天回放 · 看看你的选择改变了什么</summary>');
       if(!choices)recap.open=true;

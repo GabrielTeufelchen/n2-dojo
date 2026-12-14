@@ -97,3 +97,28 @@
 @media(max-width:760px){.dr-area{grid-template-columns:1fr}.dr-stage{position:relative;top:0}.dr-screen{max-width:420px;margin:auto}.dr-stage .dr-caption{padding-bottom:0}}
 @media(max-width:370px){.dr-dot{width:27px;height:28px}.dr-shots{gap:2px}.dr-rewind{font-size:12px;padding:0 5px}}
 @media(prefers-reduced-motion:reduce){.dr-screen .dr-pic{transition:none}}
+.dr-screen .dr-pic:is(.dr-frame5,.dr-frame6,.dr-frame7,.dr-frame8):before{background-image:url(faces.png)}
+.dr-frame6:before{background-position:100% 0}
+.dr-frame7:before{background-position:0 100%}
+.dr-frame8:before{background-position:100% 100%}
+.ren-open{width:100%;margin-top:9px;background:#b9f0dd;color:#15303c;font-weight:bold}
+.ren-test{display:grid;gap:7px;border-left:3px solid var(--mint);padding:12px;background:#203b47;margin:12px 0;border-radius:8px;font-size:15px}
+.ren-test b{color:var(--mint)}
+.ren-test p{margin:0}
+.ren-test.miss{border-color:var(--honey)}
+.ren-test.miss b{color:var(--honey)}
+.ren-test .dr-btn{text-align:left}
+.ren-body{grid-column:1/-1;max-width:430px;width:100%;margin:auto;scroll-margin-top:75px}
+.ren-board{background:url(body.png) center/100% auto;position:relative;aspect-ratio:2/3;width:min(100%,42vh);margin:10px auto;border-radius:14px}
+.ren-board.face{background-size:480% auto;background-position:50% 1.7027%;aspect-ratio:1;width:100%}
+.ren-marker{position:absolute;transform:translate(-50%,-50%);border:0;background:transparent;width:9%;height:5.7%;display:grid;place-items:center;padding:0;touch-action:manipulation}
+.face .ren-marker{height:8%}
+.ren-marker:before{content:'';width:10px;height:10px;border:2px solid white;background:#126067;border-radius:50%;box-shadow:0 0 0 4px #11263760}
+.ren-marker.picked:before,.ren-marker:hover:before{background:#f78b29;box-shadow:0 0 0 6px #ffda80a0}
+.ren-marker.picked:after{content:'';position:absolute;width:22px;height:22px;border-radius:50%;border:2px solid #ffda80;pointer-events:none}
+.ren-word{padding:10px 12px;background:#0d2030;border-radius:8px;margin:8px 0}
+.ren-word strong{color:var(--honey);font-size:21px}
+@media(prefers-reduced-motion:no-preference){.ren-marker.picked:after{animation:ren-ping .75s ease-out 2}@keyframes ren-ping{to{transform:scale(2);opacity:0}}}
+@media(max-width:400px){.dr-shots .dr-dot{width:25px;height:28px}.dr-shots{gap:2px;padding-inline:3px}}
+
+.ren-board.briefs{background-image:url(briefs.png)}
