@@ -44,4 +44,17 @@ const fallback = '<article id="songs"><h1>N2 道場 · 日本の歌</h1><p>共 '
   + '<h2>歌单</h2><ul>' + catalog + '</ul>' + lesson(songs[0]) + '</article>';
 const marker = /<article id="songs">[\s\S]*?<\/article>/;
 if (!marker.test(html)) throw Error('Missing static song section');
-fs.writeFileSync(index, html.replace(marker, () => fallback));
+// Include the current pack and the spaced-review dates in the first response.
+const dates = JSON.parse(fs.readFileSync(path.join(root, 'packs/index.json'), 'utf8'));
+const today = new Intl.DateTimeFormat('sv-SE', {timeZone:'Asia/Shanghai'}).format(new Date());
+const latest = dates.filter(date => date <= today).sort().at(-1) || dates[0];
+const starter = {};
+for (const days of [0, 1, 3, 7]) {
+  const date = new Date(Date.parse(latest) - days * 86400000).toISOString().slice(0,10);
+  if (dates.includes(date)) starter[date] = JSON.parse(fs.readFileSync(path.join(root,'packs',date+'.json'),'utf8'));
+}
+const startTag = /<script type="application\/json" id="quest-start">[\s\S]*?<\/script>/;
+if (!startTag.test(html)) throw Error('Missing adventure starter');
+const data = JSON.stringify(starter).replaceAll('<','\\u003c');
+fs.writeFileSync(index, html.replace(marker, () => fallback).replace(startTag,
+  () => '<script type="application/json" id="quest-start">'+data+'</script>'));
