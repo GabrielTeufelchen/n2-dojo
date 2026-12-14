@@ -291,6 +291,61 @@ mark.blank{background:var(--mark);color:var(--mark-ink);border-radius:4px;paddin
 .wrongs{display:grid;gap:10px}
 .wr{border:1px solid var(--line);border-radius:var(--r);background:var(--card);padding:12px 14px;display:grid;gap:6px}
 /* 学习路线沿用原有的纸张、墨蓝和明朝体。 */
+.quest{--pine:#15493e;--gold:#ffda76;display:grid;gap:16px}
+.quest-land{background:#173d39;color:#fff7e1;overflow:hidden;border-radius:18px;box-shadow:0 4px 0 #0b2b28}
+.quest-hud,.quest-bottom,.quest-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.quest-hud{padding:18px 21px 14px;background:#142f32}
+.quest-hud h2{font-size:24px;color:#fff7e1;letter-spacing:.04em}
+.quest-hud small,.quest-bottom small{color:#c4dbd4;font-size:13px}
+.quest-level{min-width:160px;font: bold 14px var(--f-mono);color:var(--gold)}
+.quest-track{height:8px;background:#41605a;margin-top:8px;border-radius:2px;overflow:hidden}
+.quest-track i{display:block;background:var(--gold);height:100%;transition:width .3s}
+.quest-map{width:100%;max-width:100%;position:relative;isolation:isolate;aspect-ratio:3.1;min-height:212px;overflow:hidden}
+.quest-map canvas{width:100%;height:100%;display:block;image-rendering:pixelated;position:absolute;inset:0}
+.quest-pin{position:absolute;transform:translate(-50%,-50%);border:3px solid #fff5cd;background:#23494a;color:white;box-shadow:0 4px 0 #173336;border-radius:50%;width:46px;height:46px;font-size:19px;font-weight:800;line-height:1}
+.quest-pin span{position:absolute;top:115%;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:12px;background:#153436ed;color:#fffbe8;padding:6px 9px;border-radius:6px}
+.quest-pin.done{background:#08755b}
+.quest-pin.next,.quest-cta{background:var(--gold);color:#332408;box-shadow:0 4px 0 #b57031}
+.quest-pin:disabled:not(.done){cursor:default;background:#43585b;color:#d8e4e3;border-color:#a9c0b8}
+.quest-bottom{padding:18px 21px 20px}
+.quest-bottom b{display:block;font-size:18px}
+.quest-cta{border:0;border-radius:9px;padding:10px 19px;font-weight:800;min-height:44px}
+.quest-cta:active{transform:translateY(3px);box-shadow:none}
+.quest-week{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin:15px 0 8px}
+.quest-day{text-align:center;border-radius:10px;padding:6px 0;background:var(--paper);font-size:12px;color:var(--muted)}
+.quest-day b{display:block;font:700 17px var(--f-mono);padding:6px 0}
+.quest-day.hit{background:var(--ok-soft);color:var(--ok)}
+.quest-day:last-child{outline:2px solid var(--ai)}
+.quest-chip{border:none;background:var(--ai-soft);color:var(--ai);font-weight:700;padding:6px 12px;border-radius:8px}
+.quest-fight{display:grid;gap:16px;overflow:hidden}
+.quest-fight .quest-banner{background:#173d39;color:#fff7e1;border-radius:10px;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.quest-banner b{color:#ffda76;font-family:var(--f-mono)}
+.quest-mini{display:flex;gap:7px;align-items:center}
+.quest-mini i{width:13px;height:13px;transform:rotate(45deg);border:2px solid #9bc5b7;border-radius:2px}
+.quest-mini .past{background:#81cfa7;border-color:#81cfa7}
+.quest-mini .now{background:#ffda76;border-color:#ffda76}
+.quest-fight .quest-cta{background:#ffda76;justify-self:stretch;margin-bottom:5px}
+.quest-fight .opt.right{box-shadow:inset 4px 0 var(--ok)}
+.quest-fight .opt.wrong{box-shadow:inset 4px 0 var(--ng)}
+.quest-fight .stem{font-size:21px;line-height:1.8}
+.quest-fight .opt{min-height:50px}
+.quest-pips{display:flex;gap:6px}
+.quest-pips i{flex:1;height:8px;background:var(--line);border-radius:4px}
+.quest-pips .lit{background:var(--ok)}
+.quest-reward{color:var(--ok);font-weight:700}
+@media(max-width:560px){
+ .quest-hud,.quest-bottom{padding:14px 14px 17px;gap:9px}
+ .quest-hud h2{font-size:20px}.quest-level{min-width:0;width:100%}
+ .quest-bottom .quest-cta{width:100%}.quest-week{gap:5px}
+ .quest-map{aspect-ratio:auto;height:205px;min-height:0}.quest-pin{width:42px;height:42px}.quest-pin span{padding:5px 6px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .quest-pin.next{animation:quest-pulse 2.4s ease-in-out infinite}
+ @keyframes quest-pulse{50%{box-shadow:0 4px 0 #b57031,0 0 0 8px #fff3af60}}
+ .quest-reward{animation:quest-rise .3s ease-out}
+ @keyframes quest-rise{from{transform:translateY(8px);opacity:.3}}
+}
+
 .study-plan{display:grid;gap:14px;border-top:3px solid var(--ai);margin-bottom:24px}
 .plan-top{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .plan-top h2{font-size:20px}
@@ -536,6 +591,14 @@ const store = { db:null, uid:null, sample:null, files:{}, packs:{}, audio:{}, lo
 function qid(q){ return String(q.q)+"｜"+(q.options||[]).join("｜"); }
 function mergeRecord(a={},b={}){
   const r={...b,...a};
+  if(a.quest?.summary||b.quest?.summary){
+    const xp=q=>q?.summary?.xp??(Object.keys(q?.wins||{}).length*5);
+    r.quest=xp(a.quest)>=xp(b.quest)?a.quest:b.quest;
+  }else if(a.quest&&b.quest&&a.quest.pack===b.quest.pack){
+    const first=a.quest,second=b.quest;
+    r.quest={...second,...first,wins:{...second.wins,...first.wins},misses:{...second.misses,...first.misses}};
+    for(const [key,n] of Object.entries(second.misses||{}))r.quest.misses[key]=Math.max(n,r.quest.misses[key]||0);
+  }
   r.listenSec=Math.max(Number(a.listenSec)||0,Number(b.listenSec)||0);
   for(const k of ["vocab","gram","shadow","learned","tasks"]) r[k]=[...new Set([...(a[k]||[]),...(b[k]||[])])];
   for(const k of ["qs","choices","answered","kanjiQs","notes"]) r[k]={...(b[k]||{}),...(a[k]||{})};
@@ -612,6 +675,7 @@ const pack = () => getPack(currentId);
 
 /* ================= 导航 ================= */
 const TABS = [
+  {id:"quest", k:"旅", t:"每日冒险", s:"DAILY QUEST"},
   {id:"listen", k:"聴", t:"聴解 30分", s:"LISTENING"},
   {id:"read", k:"読", t:"読解", s:"READING"},
   {id:"path", k:"進", t:"每日进阶", s:"DAILY GRAMMAR"},
@@ -623,14 +687,14 @@ const TABS = [
   {id:"songs", k:"歌", t:"日本の歌", s:"SONGS"},
   {id:"wrong", k:"錯", t:"錯題本", s:"REVIEW"}
 ];
-let tab = (location.hash||"").slice(1); if(!TABS.some(t=>t.id===tab)) tab=lsGet("n2tab","listen"); if(!TABS.some(t=>t.id===tab)) tab="listen";
+let tab = (location.hash||"").slice(1); if(!TABS.some(t=>t.id===tab)) tab="quest"; if(!TABS.some(t=>t.id===tab)) tab="listen";
 const IN_CLAUDE = !!(window.claude && claude.use);
 const showAdult = () => IN_CLAUDE || lsGet("n2adult",false);
 function renderTabs(){
   const nav=$("#tabs"); nav.innerHTML="";
   const st=pack()?status():{};
   TABS.filter(t=>t.id!=="adult"||showAdult()).forEach(t=>{ const b=el("button",{role:"tab","aria-selected":String(t.id===tab),id:"tab-"+t.id});
-    const s=st[t.id], done=s&&s.done;
+    const s=t.id==="quest"?{done:questScore(activity().quest).cleared===4,label:"每日四关"}:st[t.id], done=s&&s.done;
     b.innerHTML=`<span class="k">${t.k}</span><span class="t">${t.t}<small>${t.s}</small></span>${s?`<span class="dot ${done?"done":""}" title="${esc(s.label)}">${done?"済":""}</span>`:"<span></span>"}`;
     b.setAttribute("aria-controls","study-view"); b.tabIndex=t.id===tab?0:-1;
     b.onkeydown=e=>{ if(!["ArrowLeft","ArrowRight","ArrowUp","ArrowDown","Home","End"].includes(e.key))return; e.preventDefault(); const bs=[...nav.querySelectorAll('[role="tab"]')]; const i=bs.indexOf(b); const n=e.key==="Home"?0:e.key==="End"?bs.length-1:(i+(["ArrowRight","ArrowDown"].includes(e.key)?1:-1)+bs.length)%bs.length; bs[n].click(); document.getElementById(bs[n].id)?.focus(); };
@@ -641,7 +705,7 @@ function renderTabs(){
   }
 }
 document.addEventListener("change",e=>{ if(e.target&&e.target.id==="adultT"){ lsSet("n2adult",e.target.checked); if(!e.target.checked&&tab==="adult") tab="listen"; rerender(); } });
-function go(id){ stopAll(); if(id!=="arena") game=null; tab=id; lsSet("n2tab",id); history.replaceState(null,"","#"+id); rerender(); window.scrollTo({top:0}); document.getElementById("tab-"+id)?.scrollIntoView({block:"nearest",inline:"nearest"}); }
+function go(id){ stopAll(); questRound=null; if(id!=="arena") game=null; tab=id; lsSet("n2tab",id); history.replaceState(null,"","#"+id); rerender(); window.scrollTo({top:0}); document.getElementById("tab-"+id)?.scrollIntoView({block:"nearest",inline:"nearest"}); }
 function renderSideFoot(){
   const f=$("#sideFoot"); const days=Object.values(store.progress.days);
   const totalMin=Math.round(days.reduce((a,d)=>a+(d.listenSec||0),0)/60);
@@ -720,17 +784,294 @@ function n2ExamStats(){
   else if(sec.listen.tot===0) advice={text:"聴解还没有答题记录，今天先盲听完成 1 段听力题。",target:"listen",cta:"开始聴解"};
   return {sec,eLang,eRead,eListen,totalEst,answeredTotal,wrongByCat,due,advice};
 }
+const trailStops=[[13,67],[38,47],[62,61],[86,33]];
+function drawTrail(canvas,step){
+  const c=canvas.getContext('2d'),w=canvas.width,h=canvas.height;
+  const rect=(x,y,width,height,color)=>{
+    c.fillStyle=color;
+    c.fillRect(Math.round(x),Math.round(y),Math.ceil(width),Math.ceil(height));
+  };
+  const sky=c.createLinearGradient(0,0,0,h*.62);
+  sky.addColorStop(0,'#73c3ce');sky.addColorStop(.67,'#ffe3ad');sky.addColorStop(1,'#ffb78a');
+  rect(0,0,w,h,sky);
+  const sun=w*.69;
+  for(let dy=-11;dy<=11;dy++){
+    const r=Math.round(Math.sqrt(121-dy*dy));
+    rect(sun-r,16+dy,r*2,1,'#fff9ce');
+  }
+  for(const [x,y] of [[.06,13],[.32,21],[.55,9],[.78,18]]){
+    rect(x*w,y,24,2,'#fff1ca');rect(x*w+6,y-2,12,2,'#fff1ca');rect(x*w+11,y-4,4,2,'#fff1ca');
+  }
+  for(let x=0;x<w;x++){
+    const a=x/w;
+    const peak=8+Math.max(0,Math.abs(a-.22)-.025)*142+Math.sin(x*.25);
+    const ridge=35+5*Math.sin(a*19)+4*Math.sin(a*42);
+    rect(x,ridge,1,h,'#78a4a3');
+    if(peak<ridge+12){
+      rect(x,peak,1,h,'#557e91');
+      if(peak<19+Math.sin(x*.6)*2)rect(x,peak,1,20+Math.sin(x*.6)*2-peak,'#fff5db');
+    }
+    rect(x,43+7*Math.sin(a*10)+3*Math.sin(a*38)-20*a,1,h,'#347876');
+    rect(x,52+7*Math.cos(a*11)-22*a,1,h,'#74a66b');
+    rect(x,65+6*Math.sin(a*14)-18*a,1,h,'#47865c');
+  }
+  const tree=(x,y,s)=>{
+    rect(x-1,y,2,3,'#493832');
+    for(let i=0;i<s;i++)rect(x-i*.45,y-s+i,i*.9+1,1,i<s/2?'#296558':'#164b47');
+  };
+  for(let i=0;i<w;i+=5)tree(i,86+Math.sin(i*.14)*2,6+(i*7)%9);
+  for(let i=0;i<4;i++){
+    const [ax,ay]=i?trailStops[i-1]:[-3,75], [bx,by]=trailStops[i];
+    for(let x=Math.round(ax*w/100);x<=bx*w/100;x++){
+      const t=(x*100/w-ax)/(bx-ax);
+      const y=(ay+(by-ay)*t)*h/100+Math.sin(t*Math.PI*2)*2;
+      rect(x,y-2,1,6,'#b78452');rect(x,y-2,1,4,'#efd297');
+      if(x%7===0)rect(x,y,2,1,'#dbad70');
+    }
+  }
+  const gate=w*.86;
+  for(const dx of [-11,9])rect(gate+dx,10,3,20,'#a64330');
+  rect(gate-15,12,31,2,'#d85e34');rect(gate-17,7,35,3,'#be4429');rect(gate-18,6,37,2,'#253b42');
+  const [px,py]=trailStops[Math.min(3,step)],x=w*px/100-12,y=h*py/100;
+  const sprite=['  r  r  ',' rrrrrr ',' roooor ','rowoowor',' owwwwr ','  bbbb r','  brbbrr','  d  d  '];
+  const palette={r:'#b94722',o:'#fc963b',w:'#fff5dd',b:'#1a384e',d:'#2e2f30'};
+  sprite.forEach((row,j)=>[...row].forEach((p,i)=>{if(palette[p])rect(x+i-4,y+j-8,1,1,palette[p]);}));
+}
+const questNames=['汉字山道','听力溪谷','语法松林','记忆鸟居'];
+const questHints=['先自己写出读音，也可以看四个选项。','先听一遍，抓住转折和最后的决定。','把句子补全，说说为什么这样接。','到期错题优先，再抽取前几天的知识点。'];
+let questRound=null;
+function questKey(q){return qid(q._orig||q);}
+function questState(){return activity().quest||={wins:{},misses:{}};}
+function questDeck(){
+  const state=questState();
+  if(state.deck)return state.deck;
+  const pk=pack(),seed=TODAY+currentId;
+  const pick=(items,n,label)=>seededShuffle(items,seed+label).slice(0,n).map(x=>({...x,from:label+' · '+currentId}));
+  const kanji=pick(pk.arena[0].items,5,'漢字読み');
+  const listen=pk.listening[0].questions.map((q,i)=>({...q,from:'聴解 · '+currentId,listenIndex:i}));
+  const grammar=pick(pk.grammar.flatMap((g,i)=>g.quiz.map((q,j)=>({...q,grammarKey:'G'+i+'-'+j}))),3,'文法');
+  const used=new Set([...kanji,...listen,...grammar].map(questKey));
+  const boss=[];
+  function include(q){
+    if(boss.length===5||used.has(questKey(q)))return;
+    used.add(questKey(q));boss.push(q);
+  }
+  const due=store.progress.wrong.filter(q=>(!q.nextReview||q.nextReview<=TODAY)&&!q.reply&&wrongCategory(q)!=='listen');
+  due.sort((a,b)=>(b.misses||0)-(a.misses||0)).slice(0,2).forEach(q=>include({...q,from:q.from||'錯題本'}));
+  const past=[1,3,7,0].map(n=>addDaysISO(currentId,-n)).filter(id=>getPack(id));
+  const pools=past.map(id=>seededShuffle(getPack(id).arena.filter(a=>!a.reply&&!a.passage).flatMap(a=>a.items.map(q=>({...q,from:a.name+' · '+id}))),seed+id));
+  for(let i=0;boss.length<5&&pools.some(a=>a[i]);i++)for(const pool of pools)if(pool[i])include(pool[i]);
+  // Past days need totals only. Keep the full deck for today's resume.
+  for(const [date,day] of Object.entries(store.progress.days)){
+    if(date<TODAY&&day.quest?.deck)day.quest={summary:questScore(day.quest)};
+  }
+  state.pack=currentId;
+  state.deck=[kanji,listen,grammar,boss];
+  saveProgress();
+  return state.deck;
+}
+function questScore(state){
+  if(state?.summary)return state.summary;
+  if(!state?.deck)return {xp:0,cleared:0,counts:[]};
+  const counts=state.deck.map(items=>items.filter(q=>state.wins[questKey(q)]).length);
+  const cleared=counts.filter((n,i)=>n===state.deck[i].length).length;
+  return {counts,cleared,xp:counts.reduce((sum,n)=>sum+n*5,0)+cleared*5};
+}
+function questXP(){
+  return Object.values(store.progress.days).reduce((sum,d)=>sum+questScore(d.quest).xp,0);
+}
+function activeDay(d){
+  return !!d&&(d.listenSec>=1800||Object.keys(d.arena||{}).length>=3||Object.keys(d.answered||{}).length>=5);
+}
+function questButton(text,fn,cls='btn'){
+  const b=el('button',{type:'button',class:cls},esc(text));b.onclick=fn;return b;
+}
+function questHome(round=null){
+  stopAll();questRound=round;rerender();window.scrollTo({top:0});
+}
+function questCalendar(){
+  const date=TODAY.replaceAll('-','');
+  const event=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//N2 Dojo//Study//ZH','BEGIN:VEVENT',
+    'UID:n2-study-'+date+'@gabrielteufelchen.github.io','DTSTAMP:'+new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d+Z/,'Z'),
+    'DTSTART:'+date+'T123000Z','DTEND:'+date+'T125000Z','RRULE:FREQ=DAILY;UNTIL=20270703T155959Z',
+    'SUMMARY:N2 道場 · 每日冒险','URL:https://gabrielteufelchen.github.io/n2-dojo/#quest',
+    'DESCRIPTION:https://gabrielteufelchen.github.io/n2-dojo/#quest','BEGIN:VALARM','TRIGGER:PT0M','ACTION:DISPLAY',
+    'DESCRIPTION:今天先练五道汉字题','END:VALARM','END:VEVENT','END:VCALENDAR',''].join('\r\n');
+  const link=el('a',{download:'N2-dojo.ics',href:URL.createObjectURL(new Blob([event],{type:'text/calendar'}))});
+  link.click();setTimeout(()=>URL.revokeObjectURL(link.href),5000);
+}
+function vQuest(v){
+  const state=questState(),deck=questDeck(),{counts,xp}=questScore(state);
+  const next=deck.findIndex((items,i)=>counts[i]<items.length);
+  if(questRound!==null&&questRound===next)return questFight(v,state,questRound);
+  questRound=null;
+  const total=questXP(),level=1+Math.floor(total/100);
+  const world=el('div',{class:'quest'});
+  const land=el('div',{class:'quest-land'});
+  const hud=el('div',{class:'quest-hud'},`<div><small>${TODAY.slice(5).replace('-',' / ')}　·　连续 ${streak()} 天</small><h2>${next<0?'今日登顶':'每日冒险'}</h2></div><div class="quest-level"><div class="quest-row"><span>Lv. ${level}</span><span>${total%100} / 100 XP</span></div><div class="quest-track"><i style="width:${total%100}%"></i></div></div>`);
+  const map=el('div',{class:'quest-map','aria-label':'今日四关'});
+  const art=el('canvas',{width:window.innerWidth<560?150:288,height:88,'aria-hidden':'true'});
+  map.append(art);drawTrail(art,next<0?4:next);
+  trailStops.forEach(([x,y],i)=>{
+    const done=counts[i]===deck[i].length;
+    const b=questButton('',()=>questHome(i),'quest-pin '+(done?'done':next===i?'next':''));
+    b.style.left=x+'%';b.style.top=y+'%';
+    b.disabled=next!==i;
+    b.innerHTML=(done?'✓':i===3?'★':i+1)+'<span>'+questNames[i]+'</span>';
+    b.setAttribute('aria-label',questNames[i]+' '+counts[i]+'/'+deck[i].length);map.append(b);
+  });
+  const footer=el('div',{class:'quest-bottom'});
+  const recovered=Object.keys(state.misses).filter(k=>state.wins[k]).length;
+  footer.append(el('div',{},next<0?`<b>四关完成 · +${xp} XP</b><small>订正 ${recovered} 题 · 最高 ${state.best||0} 连对</small>`:
+    `<b>${questNames[next]}　${counts[next]} / ${deck[next].length}</b><small>${questHints[next]}</small>`));
+  footer.append(next<0?questButton('继续读解 →',()=>go('read'),'quest-cta'):questButton(counts[next]||Object.keys(state.misses).length?'继续挑战 →':next?'进入下一关 →':'开始冒险 →',()=>questHome(next),'quest-cta'));
+  land.append(hud,map,footer);world.append(land);
+  const week=el('section',{class:'panel'});
+  const days=Array.from({length:7},(_,i)=>addDaysISO(TODAY,i-6));
+  const hits=days.filter(date=>activeDay(store.progress.days[date])).length;
+  week.append(el('div',{class:'quest-row'},`<h3>近七天足迹</h3><b>${hits} / 7 天　·　今日 +${xp} XP</b>`));
+  const strip=el('div',{class:'quest-week'});
+  for(const date of days){
+    const d=store.progress.days[date],hit=activeDay(d),full=questScore(d?.quest).cleared===4;
+    strip.append(el('div',{class:'quest-day'+(hit?' hit':''),title:date},`${date===TODAY?'今天':date.slice(5).replace('-','/')}<b>${full?'★':hit?'✓':'·'}</b>`));
+  }
+  week.append(strip,el('div',{class:'small muted'},'每天答 5 道不同的题即可打卡 ✓，四关全通获得 ★。每题首次答对 +5 XP，每关 +5 XP。'));
+  const tools=el('div',{class:'quest-row',style:'margin-top:14px'});
+  tools.append(questButton('复习到期错题 · '+store.progress.wrong.filter(q=>!q.nextReview||q.nextReview<=TODAY).length,()=>{wrongFilter='due';go('wrong');},'btn small'),questButton('下载每日 20:30 日历提醒',questCalendar,'btn small'));
+  week.append(tools);world.append(week);
+  world.append(el('div',{class:'small muted'},`本轮教材 ${esc(state.pack)} · 冒险计入每日 2 小时。听力、阅读和专项练习可在下方继续。`));
+  v.append(world);
+}
+function questFight(v,state,i){
+  const items=state.deck[i],remaining=items.filter(x=>!state.wins[questKey(x)]);
+  remaining.sort((a,b)=>(state.misses[questKey(a)]||0)-(state.misses[questKey(b)]||0));
+  const base=remaining[0],key=questKey(base),retry=state.misses[key]||0;
+  const q=shuffleQuestion(base,TODAY+key+retry);
+  const box=el('section',{class:'panel quest-fight'});
+  const banner=el('div',{class:'quest-banner'});
+  const mini=el('div',{class:'quest-mini','aria-label':'第 '+(i+1)+' 关，共 4 关'});
+  questNames.forEach((_,j)=>mini.append(el('i',{class:j<i?'past':j===i?'now':''})));
+  const progressLabel=el('b');
+  function refreshLabel(){
+    progressLabel.textContent='+'+questScore(state).xp+' XP　'+(state.combo||0)+' 连对';
+  }
+  refreshLabel();banner.append(mini,progressLabel);box.append(banner);
+  const top=el('div',{class:'quest-row'},`<h2>${questNames[i]} · ${items.length-remaining.length}/${items.length}</h2>`);
+  top.append(questButton('回到地图',()=>questHome(),'btn small'));
+  const pips=el('div',{class:'quest-pips'});
+  items.forEach((_,j)=>pips.append(el('i',{class:j<items.length-remaining.length?'lit':''})));
+  box.append(top,pips,el('div',{class:'small muted'},retry?'再试一次 · 先说出上次选错的原因，再选答案。':questHints[i]));
+  const pk=getPack(state.pack);
+  if(i===1){
+    const seg=pk.listening[0];
+    box.append(playAllBtn(seg.lines,'L0-',()=>null,startTimer));
+  }
+  const next=questButton('下一题 →',()=>questHome(i),'quest-cta');
+  next.hidden=true;
+  const feedback=el('div',{role:'status'});
+  function resolveAnswer(ok,slot,choice){
+    const oldXP=questScore(state).xp;
+    state.combo=ok?(state.combo||0)+1:0;
+    state.best=Math.max(state.best||0,state.combo);
+    if(ok)state.wins[key]=true;
+    else state.misses[key]=retry+1;
+    refreshLabel();
+    const previous=store.progress.wrong.find(x=>qid(x)===key);
+    if(previous)reviewWrongResult(base,ok);
+    else if(!ok)addWrong(base);
+    const sourceKey=i===1?'L0-'+base.listenIndex:base.grammarKey;
+    if(sourceKey&&!(sourceKey in P().qs)){
+      P().qs[sourceKey]=ok;
+      P().choices[sourceKey]=base.options.indexOf(q.options[choice]);
+    }
+    const earned=questScore(state).xp-oldXP,passed=ok&&remaining.length===1;
+    if(ok){
+      pips.children[items.length-remaining.length].className='lit';
+      $('h2',top).textContent=questNames[i]+' · '+(items.length-remaining.length+1)+'/'+items.length;
+    }
+    feedback.className=ok?'quest-reward':'small';
+    feedback.textContent=ok?(passed?'过关！ ':'')+'+'+earned+' XP'+(retry?' · 已订正':''):(remaining.length>1?'已记入错题本，稍后换序再试。':'读完解析，遮住选项再试一次。');
+    if(state.combo>=2)feedback.textContent+=' · '+state.combo+' 连对';
+    if(i===0){
+      const word=pk.vocab.find(w=>base.q.includes('【'+w.w+'】'));
+      if(word){
+        const index=pk.vocab.indexOf(word);
+        const sample=el('div',{class:'tip'},rb(word.ex)+'<br>'+esc(word.exzh));
+        sample.append(document.createElement('br'),questButton('▶ 听例句',()=>speak(word.ex,{key:'V'+index+'e'}),'btn small'));
+        slot.append(sample);
+      }
+    }
+    if(i===1){
+      const transcript=el('details',{class:'fold'},'<summary>对照听力原文</summary>');
+      transcript.append(lineList(pk.listening[0].lines,'L0-'));slot.append(transcript);
+    }
+    if(passed){next.textContent=i===3?'领取今日星章 ★':'过关 · '+questNames[i+1]+' →';next.onclick=()=>questHome(i===3?null:i+1);}
+    else if(!ok&&remaining.length===1)next.textContent='再试一次';
+    next.hidden=false;
+  }
+  const task=qBlock(q,null,resolveAnswer,null,{blindOpts:i===3||retry>0,noAutoWrong:true});
+  if(i===1&&state.useTranscript)task.prepend(lineList(pk.listening[0].lines,'L0-'));
+  if(i===1&&!state.listenStarted){
+    task.hidden=true;
+    const prompt=el('div',{class:'small muted'},'先播放对话，再作答。');
+    const showQuestion=()=>{
+      state.listenStarted=true;saveProgress();task.hidden=false;prompt.remove();alternative.remove();
+    };
+    const alternative=questButton('不方便听，改看文字稿',()=>{
+      state.useTranscript=true;showQuestion();
+      task.prepend(lineList(pk.listening[0].lines,'L0-'));
+    },'btn small');
+    $('.btn.pri',box).addEventListener('click',showQuestion,{once:true});
+    box.append(prompt,alternative);
+  }
+  if(i===0&&q.options.every(o=>/^[ぁ-んァ-ンー]+$/.test(o))){
+    const options=$('.opts',task);
+    options.hidden=true;
+    $('.wr-blind-gate',task)?.remove();
+    const form=el('form',{class:'row'});
+    const input=el('input',{'aria-label':'输入假名',placeholder:'直接写假名',lang:'ja',autocomplete:'off',style:'min-width:0;width:9em;flex:1;padding:9px;background:var(--paper);border:1px solid var(--line);border-radius:8px'});
+    const submit=el('button',{type:'submit',class:'btn pri'},'核对');
+    const reveal=()=>{form.remove();options.hidden=false;};
+    const show=questButton('看选项',reveal,'btn');
+    const kana=t=>t.normalize('NFKC').replace(/\s/g,'').replace(/[ァ-ヶ]/g,ch=>String.fromCharCode(ch.charCodeAt(0)-96));
+    form.onsubmit=e=>{
+      e.preventDefault();
+      const typed=kana(input.value);
+      if(!/^[ぁ-んー]+$/.test(typed)){toast('请用假名作答，或点「看选项」');return;}
+      const chosen=q.options.findIndex(o=>kana(o)===typed);
+      if(chosen<0){
+        const extra=el('button',{class:'opt',type:'button'},esc(input.value));
+        extra.disabled=true;extra.classList.add('wrong');
+        reveal();
+        options.append(extra);
+        options.children[q.answer].classList.add('right');
+        for(const button of options.children)button.disabled=true;
+        task.dataset.done='1';
+        const slot=options.nextElementSibling;
+        slot.append(expBox(q,null));
+        $('.verdict',slot).textContent='你写了 '+typed+'，正确读音是 '+q.options[q.answer];
+        recordAnswer(key);resolveAnswer(false,slot,null);saveProgress();renderTabs();
+        return;
+      }
+      reveal();options.children[chosen].click();
+    };
+    form.append(input,submit,show);task.insertBefore(form,options);
+  }
+  box.append(task,feedback,next);v.append(box);
+}
+
 function renderStudyPlan(){
   const host=$("#studyPlan"); if(!host||!pack())return;
   const st=status(), steps=[["vocab","词汇·语法","30 分钟"],["listen","听力训练","30 分钟"],["read","阅读理解","20 分钟"],["arena","题型练习","40 分钟"]];
   const completed=steps.filter(([id])=>st[id]?.done).length;
-  const expanded=lsGet("n2planExpanded",window.matchMedia("(min-width:861px)").matches);
+  const expanded=lsGet("n2planExpanded",tab==="quest");
   const es=n2ExamStats(), totalW=store.progress.wrong.length;
   const cardCls=sc=>sc==null?"":sc<19?" ng":sc<35?" warn":" ok";
   const fmtSec=(label,s,sc)=>`<div class="n2-sec-card${cardCls(sc)}"><small class="muted">${label}</small><div class="sc">${sc==null?"待开练":`${sc}<span class="small muted"> / 60</span>`}</div><small class="muted">${s.tot?`${s.ok}/${s.tot} 题（${Math.round(s.ok/s.tot*100)}%）${sc<19?" · ⚠ 低于19分线":""}`:"做题后自动评估"}</small></div>`;
   const estLabel=es.totalEst!=null?`参考估分 ${es.totalEst} / 180${es.totalEst>=90&&es.eLang>=19&&es.eRead>=19&&es.eListen>=19?"（达到合格线）":"（距 90 分合格线冲刺中）"}`:`已累计检测 ${es.answeredTotal} 题 · 三科均有作答后显示参考估分`;
   const reviewBtnLabel=es.due>0?`复习错题（到期 ${es.due} / 共 ${totalW}）`:`复习错题（${totalW}）`;
   host.innerHTML=`<div class="plan-top"><h2>${currentId===TODAY?"今天的学习路线":"这套教材的学习路线"}</h2><span class="plan-score">${completed} / 4 项</span></div><div class="small muted">${esc(currentId)} · ${esc(pack().theme||"")}<div class="source-note">原创练习 · 按 JLPT N2 题型编写（非历年真题）· 目标：总分 ≥ 90/180、每科 ≥ 19/60</div></div><div class="plan-details" id="study-plan-details" ${expanded?"":"hidden"}><div class="plan-steps"></div><div class="n2-radar" aria-label="N2 合格线与分科弱项雷达"><div class="row" style="justify-content:space-between"><b class="small">🎯 N2 三科弱项雷达（基于累计练习正确率参考）</b><span class="small muted">${esc(estLabel)}</span></div><div class="n2-radar-grid">${fmtSec("言語知識（文字・語彙・文法）",es.sec.lang,es.eLang)}${fmtSec("読解（时间与定位）",es.sec.read,es.eRead)}${fmtSec("聴解（盲听反应）",es.sec.listen,es.eListen)}</div><div class="row" style="justify-content:space-between"><span class="small"><b>今日优先补弱：</b>${esc(es.advice.text)}</span><button class="btn small pri" id="weakAction">${esc(es.advice.cta)} →</button></div></div></div><div class="bar"><i style="width:${completed/4*100}%"></i></div><div class="plan-bottom"><button class="btn small" id="planToggle" aria-expanded="${expanded}" aria-controls="study-plan-details">${expanded?"收起学习安排":"查看 2 小时安排与弱项雷达"}</button><button class="btn small${es.due>0?" pri":""}" id="reviewShortcut">${reviewBtnLabel}</button></div>`;
+  if(tab!=="quest"){const daily=questScore(activity().quest);$(".plan-bottom",host).prepend(questButton("冒险 "+daily.cleared+"/4 · "+daily.xp+" XP",()=>go("quest"),"quest-chip"));}
   const grid=$(".plan-steps",host);
   steps.forEach(([id,title,time],i)=>{const b=el("button",{class:"plan-step"+(st[id]?.done?" done":""),...(tab===id?{"aria-current":"step"}:{})},`<small>${st[id]?.done?"已完成":String(i+1).padStart(2,"0")} · ${time}</small><b>${title}</b><small>${esc(st[id]?.label||"待开始")}</small>`);b.onclick=()=>go(id);grid.append(b);});
   $("#weakAction",host).onclick=()=>go(es.advice.target);
@@ -757,7 +1098,7 @@ function status(){
     songs:sm?{done:sm.passed, label:sm.passed?"已过关":`${sm.learned}/${sm.totalLines} 句 · ${sm.quizRight}/${sm.totalQuiz} 题`}:null
   };
 }
-function streak(){ let n=0; const d=new Date(today); for(;;){ const k=dayKey(d); const x=store.progress.days[k]; if(x&&(x.listenSec>=1800||Object.keys(x.arena||{}).length>=3||Object.keys(x.answered||{}).length>=5)){n++; d.setDate(d.getDate()-1);} else if(k===TODAY){ d.setDate(d.getDate()-1);} else break; if(n>400)break; } return n; }
+function streak(){ let n=0; const d=new Date(today); for(;;){ const k=dayKey(d); const x=store.progress.days[k]; if(activeDay(x)){n++; d.setDate(d.getDate()-1);} else if(k===TODAY){ d.setDate(d.getDate()-1);} else break; if(n>400)break; } return n; }
 
 /* ================= 渲染 ================= */
 let stopper=null, readTimer={running:false,iv:null,limit:180,elapsed:0};
@@ -768,6 +1109,12 @@ function rerender(){
   if(!currentId||!getPack(currentId)) pickCurrent(); ensureAudio(currentId);
   $("#daysLeft").textContent=Math.max(0,Math.round((EXAM-today)/864e5));
   $("#weekLabel").textContent=weekTheme;
+  if(tab==="quest"){
+    const saved=activity().quest?.pack;
+    if(saved&&getPack(saved))currentId=saved;
+    else pickCurrent();
+    ensureAudio(currentId);
+  }
   renderPackbar(); renderTabs();
   const staticSongs=document.getElementById("songs");
   const keepText=tab==="songs" && (!pack() || !store.songs?.length);
@@ -777,7 +1124,9 @@ function rerender(){
   const m=$("#main"); m.innerHTML="";
   const v=el("section",{class:"view",id:"study-view",role:"tabpanel","aria-labelledby":"tab-"+tab});
   if(!pack()){ v.append(el("div",{class:"empty"},store.loaded?"没有找到教材文件。":"教材加载中……")); m.append(v); return; }
+  if(tab==="quest"){m.append(v);vQuest(v);if(questRound!==null)return;}
   m.append(el("section",{id:"studyPlan",class:"panel study-plan","aria-label":"学习进度与路线"})); renderStudyPlan();
+  if(tab==="quest"){ $("#studyPlan").style.marginTop="18px";return;}
   ({path:vGrammarPath,listen:vListen,read:vRead,vocab:vVocab,speak:vSpeak,arena:vArena,culture:vCulture,adult:vAdult,songs:vSongs,wrong:vWrong})[tab](v);
   if(tab==="songs") m.prepend(v);
   else m.append(v);
@@ -785,7 +1134,7 @@ function rerender(){
 function renderPackbar(){
   const b=$("#packbar"); b.innerHTML=""; const ids=packIds(); if(!ids.length) return;
   const s=el("select",{"aria-label":"切换教材"}); s.innerHTML=ids.slice().reverse().map(i=>`<option value="${i}" ${i===currentId?"selected":""}>${i.slice(5).replace("-","/")}${i===TODAY?"（今日）":""} · ${esc((getPack(i)||{}).theme||"")}</option>`).join("");
-  s.onchange=()=>{ stopAll(); game=null; gameResult=null; currentId=s.value; rerender(); }; b.append(s);
+  s.onchange=()=>{ stopAll(); game=null; gameResult=null; currentId=s.value; if(tab==="quest")go("listen");else rerender(); }; b.append(s);
   if(!ids.includes(TODAY)&&store.sample){ const g=el("button",{class:"btn pri small"},"生成今日教材"); g.onclick=()=>generatePack(g); b.append(g); }
 }
 function head(v,title,eyebrow,extra=""){ const h=el("div",{class:"h2row"},`<div><div class="eyebrow">${eyebrow}</div><h2>${title}</h2></div>${extra}`); v.append(h); return h; }
@@ -833,7 +1182,7 @@ function qBlock(q,key,onAnswer,record,qopts={}){
     b.onclick=()=>{ if(box.dataset.done) return; box.dataset.done="1"; const right=i===q.answer;
       b.classList.add(right?"right":"wrong"); opts.children[q.answer].classList.add("right"); [...opts.children].forEach(x=>x.disabled=true);
       safe(()=>slot.replaceChildren(expBox(q,i)));
-      safe(()=>{ if(key){ d.qs[key]=right; d.choices[key]=i; } recordAnswer(key||qid(q)); if(!right&&!qopts.noAutoWrong){ const autoFrom=q.from||(key?.startsWith("L")?`聴解 · ${currentId}`:key?.startsWith("R-")?`読解 · ${currentId}`:key?.startsWith("G")?`文法 · ${currentId}`:key?.startsWith("X-")?"每日进阶 · 文法":key?.startsWith("VK-")?`汉字读音 · ${currentId}`:currentId); addWrong({...q,from:autoFrom}); } onAnswer&&onAnswer(right,slot); saveProgress(); renderTabs(); }); };
+      safe(()=>{ if(key){ d.qs[key]=right; d.choices[key]=i; } recordAnswer(key||qid(q._orig||q)); if(!right&&!qopts.noAutoWrong){ const autoFrom=q.from||(key?.startsWith("L")?`聴解 · ${currentId}`:key?.startsWith("R-")?`読解 · ${currentId}`:key?.startsWith("G")?`文法 · ${currentId}`:key?.startsWith("X-")?"每日进阶 · 文法":key?.startsWith("VK-")?`汉字读音 · ${currentId}`:currentId); addWrong({...q,from:autoFrom}); } onAnswer&&onAnswer(right,slot,i); saveProgress(); renderTabs(); }); };
     opts.append(b); });
   if(key && key in d.qs){ box.dataset.done="1"; const choice=d.choices[key]; opts.children[q.answer].classList.add("right"); if(Number.isInteger(choice)&&choice!==q.answer)opts.children[choice]?.classList.add("wrong"); [...opts.children].forEach(x=>x.disabled=true); const explanation=expBox(q,Number.isInteger(choice)?choice:null); if(!Number.isInteger(choice)&&d.qs[key]===false)$(".verdict",explanation).textContent=`上次答错 · 正确答案 ${q.answer+1}`; slot.replaceChildren(explanation); }
   if(qopts.blindOpts&&!box.dataset.done){
@@ -958,7 +1307,10 @@ function startTimer(){ if(timer.running) return; timer.running=true; timer.t0=Da
 function pauseTimer(){ if(!timer.running) return; const add=Math.floor((Date.now()-timer.t0)/1000); timer.running=false; clearInterval(timer.iv); if(audioDiag.last.includes("播放中"))diag("last","播放已停止"); if(add>0){ P().listenSec+=add; const d=activity(); d.listenSec=(d.listenSec||0)+add; saveProgress(); renderTabs(); } tickClock(); }
 function tickClock(){ const c=$("#clock"); if(!c) return; const s=curSec(); c.textContent=`${String(Math.floor(s/60)).padStart(2,"0")}:${String(s%60).padStart(2,"0")}`; const b=$("#clockBar"); if(b) b.style.width=Math.min(100,s/1800*100)+"%"; const st=$("#clockState"); if(st) st.textContent=timer.running?"计时中":"播放时自动计时"; if(s>=1800&&timer.running&&!timer.notified){timer.notified=true;toast("今天的 30 分钟听力完成了！");} }
 function markListenActivity(){ if(tab==="listen") startTimer(); }
-document.addEventListener("visibilitychange",()=>{ if(document.hidden) pauseTimer(); });
+document.addEventListener("visibilitychange",()=>{
+  if(document.hidden)pauseTimer();
+  else if(dayKey(new Date())!==TODAY)location.reload();
+});
 function lineList(lines,prefix,{pitchOpt=true}={}){
   const ul=el("ol",{class:"lines"});
   lines.forEach((ln,i)=>{ const li=el("li",{class:"line","data-i":i}); const key=prefix+i;
