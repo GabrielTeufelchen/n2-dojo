@@ -73,7 +73,7 @@ window.storyTheatre=function(host){
       window.playBody($('.dr-area',host),play,()=>draw());
     },'dr-btn ren-open'),caption);
     const ready=new Image();ready.onload=()=>{if(opening&&!reduced&&index===0&&screen.isConnected)show(0,true);};
-    ready.onerror=()=>{if(!reaction)show(0);};ready.src='stories/ren-scenes.png?v=6';
+    ready.onerror=()=>{if(!reaction)show(0);};ready.src='stories/ren-scenes.png?v=7';
     return frame;
   }
   function draw(auto=false,scroll=true){
