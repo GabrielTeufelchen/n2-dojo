@@ -1,0 +1,64 @@
+.dr{--deep:#172734;--honey:#ffcf8a;--mint:#b9f0dd;scroll-margin-top:12px;display:block;padding:clamp(12px,2vw,24px);color:#f6f4ee;background:var(--deep);border-radius:18px;line-height:1.6}
+.dr-top,.dr-row{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.dr-top{justify-content:space-between;margin-bottom:16px}
+.dr-top h2,.dr-top strong{color:#fff2da;font-family:serif;font-size:clamp(19px,3vw,28px)}
+.dr small,.dr-top span,.dr-top label,.dr-credit{color:#c5d6dc;font-size:13px}
+.dr-shelf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.dr-tile{display:block;padding:0;overflow:hidden;border:1px solid #4a5d65;background:#233847;color:white;text-align:left;border-radius:13px;transition:transform .2s}
+.dr-tile:hover{transform:translateY(-3px);border-color:var(--honey)}
+.dr-pic{position:relative;isolation:isolate;overflow:hidden;aspect-ratio:1.7}
+.dr-pic:before{content:'';position:absolute;z-index:-1;left:-.5%;width:101%;aspect-ratio:1;top:50%;transform:translateY(-50%);background:url(poster.png) 0 0/200% auto}
+.dr-booth:before{background-position:100% 0}
+.dr-ramen:before{background-position:0 100%}
+.dr-train:before{background-position:100% 100%}
+.dr-court:before{top:64%}
+.dr-copy{display:grid;gap:5px;padding:14px}
+.dr-copy h3{font:700 22px/1.4 serif;color:white;margin:0}
+.dr-copy span{color:#deebef;font-size:14px}
+.dr-copy b,.dr-help summary,.dr-speech b{color:var(--honey)}
+.dr-credit{padding-top:18px;font-size:12px}
+.dr-area{display:grid;grid-template-columns: minmax(210px,35%) 1fr;gap:20px;align-items:start}
+.dr-area .dr-pic{aspect-ratio:auto;border-radius:12px;min-height:260px;display:flex;align-items:end;position:sticky;top:10px;background:#243a48}
+.dr-area .dr-pic:before{top:0;transform:none}
+.dr-caption{font-size:14px;background:linear-gradient(transparent,#0d1e2ef7 44%);padding:55px 14px 14px;margin-top:65%;width:100%}
+.dr-panel{min-width:0}
+.dr-btn,.dr-send,.dr-listen{color:#f8f7ed;background:#294354;border:1px solid #506876;border-radius:10px;padding:8px 11px;font-size:14px;min-height:40px;line-height:1.55}
+.dr-btn[aria-pressed=true],.dr-submit,.dr-btn:hover:not(:disabled),.dr-send:hover,.dr-listen:hover{background:var(--mint);color:#16333d}
+.dr-submit:disabled{opacity:.5}
+.dr-btn+.dr-btn{margin-left:2px}
+.dr-mine{text-align:right;margin-bottom:14px;font-size:17px;color:var(--mint)}
+.dr-mine .dr-btn{font-size:12px;padding:3px 8px;min-height:29px}
+.dr-speech{padding:14px;border-radius:4px 16px 16px;background:#0e1d29;margin:8px 0 16px}
+.dr-ja{font-size:clamp(19px,2.3vw,24px);line-height:2.15;padding:10px 0 0}
+.dr ruby rt{color:inherit;font-size:.56em}
+.dr-help{border-top:1px solid #ffffff29;padding:10px 0 4px;margin:10px 0;font-size:14px}
+.dr-help summary{cursor:pointer;min-height:28px}
+.dr-help p{margin:7px 0}
+.dr-pair{margin-top:12px;padding:10px;background:#0f202e;border-radius:8px;line-height:2}
+.dr-choice{display:flex;gap:5px;margin:10px 0}
+.dr-send{flex:1;text-align:left;font-size:17px;line-height:2}
+.dr-listen{min-width:43px}
+.dr-send small{display:none}
+.dr-options.show small{display:block;color:inherit;font-size:13px;line-height:1.5}
+.dr-final{background:var(--honey);color:var(--deep);padding:14px;border-radius:10px;margin:12px 0}
+.dr-label{display:block;margin:16px 0 8px}
+.dr-submit{margin:16px 0 0;width:100%}
+.dr-link{border:none;border-radius:12px;display:flex;align-items:center;text-align:left;gap:14px;padding:8px;background:#162939;color:#fff5d9;font-size:16px}
+.dr-link:before{content:'';width:56px;height:56px;border-radius:8px;background:url(poster.png) 0 0/200% auto}
+.dr-link:after{content:'→';margin-left:auto;margin-right:12px;color:#ffcf8a}
+@media(max-width:760px){
+ .dr-shelf,.dr-area{grid-template-columns:1fr;gap:12px}
+ .dr-area .dr-pic{position:relative;top:0;min-height:150px}
+ .dr-area .dr-pic:before{top:54%;transform:translateY(-50%)}
+ .dr-area .dr-court:before{top:70%}
+ .dr-caption{margin-top:64px;padding:28px 10px 10px;font-size:13px}
+ .dr-btn{padding:7px 9px}
+ .dr-top{margin-bottom:10px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .dr-speech,.dr-final{animation:dr-enter .32s ease-out}
+ .dr-playing .dr-sound{animation:dr-voice .75s infinite alternate}
+ @keyframes dr-enter{from{transform:translateY(7px);opacity:.5}}
+ @keyframes dr-voice{to{background:#176051;box-shadow:0 0 0 4px #9adaca38}}
+}
+@media(max-width:860px){.dr{scroll-margin-top:calc(70px + env(safe-area-inset-top,0px))}}
