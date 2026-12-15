@@ -3,9 +3,9 @@ window.storyTheatre=function(host){
   const library=window.dojoEpisodes, storage='n2-theatre-v1';
   const state=lsGet(storage,{stories:{},active:''});
   let id=library[state.active]?state.active:'',player;
-  const voices={84:'低沉温柔',21:'轻松明朗',12:'清亮少年感'};
+  const voices=new Map([[84,'低沉温柔'],[21,'轻松明朗']]);
   let ren=Number(lsGet('n2-ren-voice',84));
-  if(!Object.hasOwn(voices,ren))ren=84;
+  if(!voices.has(ren)){ren=84;lsSet('n2-ren-voice',ren);}
   const names={desk:'前台 · 美咲',light:'灯光师 · 直人',stage:'演员 · 香织'};
   const records=[
     ['19:25　舞台录像','香织走上舞台。当天正式开演时间为 19:30。'],
@@ -108,7 +108,7 @@ window.storyTheatre=function(host){
     row.append(el('b',{},esc(label)),btn('▶ 听',()=>play(key,ja),'dr-btn dr-sound'),btn('慢速',()=>play(key,ja,.74)));
     if(id==='court'){
       const picker=el('select',{'aria-label':'蓮的声线',class:'dr-btn'});
-      for(const v of [84,21,12])picker.append(new Option('声线 · '+voices[v],String(v)));
+      for(const [v,label] of voices)picker.append(new Option('声线 · '+label,String(v)));
       picker.value=String(ren);
       picker.onchange=()=>{ren=Number(picker.value);lsSet('n2-ren-voice',ren);play(key,ja);};
       row.append(picker);

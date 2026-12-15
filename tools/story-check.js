@@ -10,8 +10,8 @@ function verify(name,line){
   assert.ok(line&&!/[一-龯々]/.test(line.replace(/\{[^{}|]+\|[ぁ-んー]+\}/g,'')),name+' needs a reading');
   const file=name+'.mp3';
   assert.ok(fs.statSync(path.join(dir,'voice',file)).size>1000,file);
-  if(/^court-[a-z]+$/.test(name))for(const variant of ['ren21','ren12']){
-    assert.ok(fs.statSync(path.join(dir,'voice',variant,file)).size>1000,variant+'/'+file);
+  if(/^court-[a-z]+$/.test(name)){
+    assert.ok(fs.statSync(path.join(dir,'voice','ren21',file)).size>1000,'ren21/'+file);
   }
   clips.add(file);
 }
