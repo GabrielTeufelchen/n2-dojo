@@ -37,6 +37,7 @@ window.storyTheatre=function(host){
     if(id!=='court'){
       screen.classList.add('fx-'+id);screen.prepend(art(id));return frame;
     }
+    fx.remove();
     const night=['follow','worry','honest','why','private','later'].includes(d.at);
     const coffee=['cafe','date'].includes(d.at)||d.at==='rematch'&&d.log.at(-1)?.[0]==='cafe';
     const opening=d.at==='start';
@@ -49,31 +50,29 @@ window.storyTheatre=function(host){
     const frames=shots.map(n=>{
       const pic=art(n?'frame'+n:'court');screen.prepend(pic);return pic;
     });
-    const controls=el('div',{class:'dr-shots'}),reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const controls=el('div',{class:'dr-shots'});
     const dots=shots.map((n,i)=>{
       const b=btn(String(i+1),()=>show(i),'dr-dot');
       b.setAttribute('aria-label','分镜 '+(i+1));controls.append(b);return b;
     });
-    let timer,index;
-    function show(i,run=false){
-      clearTimeout(timer);index=i;
+    function show(i){
       frames.forEach((pic,j)=>{
         pic.classList.toggle('on',i===j);dots[j].setAttribute('aria-pressed',String(i===j));
       });
       screen.className='dr-screen fx-'+([4,8].includes(shots[i])?'night':[3,7].includes(shots[i])?'cafe':'court');
       caption.textContent=shots[i]===4?'约会当晚 · 23:17　'+(d.chapter==='movie'?'电影散场后':'从咖啡馆回来后')+'，蓮发来一条语音。':captions[shots[i]];
-      if(run&&(i<2||i===2&&shots.length>3))timer=setTimeout(()=>{if(screen.isConnected)show(i===2?shots.length-1:i+1,true);},i===0?1400:2600);
     }
-    const replay=btn('↻ 换衣分镜',()=>show(0,true),'dr-rewind');
-    controls.append(replay);screen.append(controls);
-    screen.addEventListener('click',e=>{if(!e.target.closest('button'))$('.ren-open',frame).click();});
+    screen.append(controls);
     show(opening?0:shots.length-1);
-    frame.insertBefore(btn('点蓮学身体词汇 · 听音找位置',()=>{
-      clearTimeout(timer);stopAudio();if(tts.ok)speechSynthesis.cancel();host.classList.remove('dr-playing');
-      window.playBody($('.dr-area',host),play,()=>draw());
-    },'dr-btn ren-open'),caption);
-    const ready=new Image();ready.onload=()=>{if(opening&&!reduced&&index===0&&screen.isConnected)show(0,true);};
-    ready.onerror=()=>{if(!reaction)show(0);};ready.src='stories/ren-scenes.png?v=7';
+    function openBody(costume){
+      stopAudio();if(tts.ok)speechSynthesis.cancel();host.classList.remove('dr-playing');
+      window.playBody($('.dr-area',host),play,()=>draw(),costume);
+    }
+    screen.addEventListener('click',e=>{if(!e.target.closest('button'))openBody();});
+    const outfits=el('div',{class:'dr-row ren-outfits'});
+    outfits.append(btn('三角内裤',()=>openBody('briefs')),btn('运动短裤',()=>openBody('shorts')));
+    frame.insertBefore(outfits,caption);
+    frame.insertBefore(btn('身体词汇 · 正面 / 背面',()=>openBody(),'dr-btn ren-open'),caption);
     return frame;
   }
   function draw(auto=false,scroll=true){
